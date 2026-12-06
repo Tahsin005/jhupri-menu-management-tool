@@ -11,6 +11,7 @@ export interface MenuData {
   waterBottleCount?: number;
   showOrders?: boolean;
   showPayFirst?: boolean;
+  cornHighlightInterval?: number;
 }
 
 export interface ItemCoords {

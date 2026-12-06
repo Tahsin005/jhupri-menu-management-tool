@@ -5,6 +5,7 @@ export interface IOrderState extends Document {
   waterBottleCount: number;
   showOrders: boolean;
   showPayFirst: boolean;
+  cornHighlightInterval: number;
 }
 
 const OrderStateSchema = new Schema<IOrderState>(
@@ -13,6 +14,7 @@ const OrderStateSchema = new Schema<IOrderState>(
     waterBottleCount: { type: Number, default: 0 },
     showOrders: { type: Boolean, default: true },
     showPayFirst: { type: Boolean, default: true },
+    cornHighlightInterval: { type: Number, default: 30 },
   },
   { timestamps: true }
 );

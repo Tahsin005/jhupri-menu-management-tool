@@ -1,6 +1,7 @@
 "use client";
 
 import { MenuData } from "./menu-constants";
+import CornSpotlight from "./display/CornSpotlight";
 import OrderDisplayCards from "./display/OrderDisplayCards";
 import PayFirstMarquee from "./display/PayFirstMarquee";
 import UnavailableItemOverlays from "./display/UnavailableItemOverlays";
@@ -11,12 +12,13 @@ interface Props {
 
 /**
  * Full-screen SVG menu display rendered over public/original.jpg with real-time
- * order cards, unavailable-item overlays, and the optional Pay First marquee.
+ * order cards, unavailable-item overlays, periodic Corn spotlight, and Pay First marquee.
  */
 export default function ImageMenuDisplay({ data }: Props) {
   const showOrders = data.showOrders !== false;
   const showPayFirst = data.showPayFirst !== false;
   const currentOrder = data.currentOrder ?? 1;
+  const cornHighlightInterval = data.cornHighlightInterval ?? 30;
 
   return (
     <div className="w-full h-full flex items-center justify-center bg-[#0c0502] overflow-hidden select-none">
@@ -53,6 +55,11 @@ export default function ImageMenuDisplay({ data }: Props) {
           {showOrders && <OrderDisplayCards currentOrder={currentOrder} />}
 
           <UnavailableItemOverlays items={data.items} />
+
+          <CornSpotlight
+            items={data.items}
+            intervalSeconds={cornHighlightInterval}
+          />
 
           {showPayFirst && <PayFirstMarquee />}
         </svg>

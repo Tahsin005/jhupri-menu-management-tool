@@ -16,6 +16,7 @@ import {
   Loader2,
   RefreshCw,
   Megaphone,
+  Sparkles,
 } from "lucide-react";
 import { getPusherClient } from "@/lib/pusher-client";
 import { MenuItem, MenuData } from "@/components/menu-constants";
@@ -110,6 +111,8 @@ export default function AdminPage() {
   const [showResetOrderModal, setShowResetOrderModal] = useState(false);
   const [showOrdersSaving, setShowOrdersSaving] = useState(false);
   const [showPayFirstSaving, setShowPayFirstSaving] = useState(false);
+  const [cornIntervalInput, setCornIntervalInput] = useState("30");
+  const [cornIntervalSaving, setCornIntervalSaving] = useState(false);
   const [waterSaving, setWaterSaving] = useState(false);
   const [showResetWaterModal, setShowResetWaterModal] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -125,6 +128,7 @@ export default function AdminPage() {
       const json: MenuData = await res.json();
       setData(json);
       setOrderInput(String(json.currentOrder));
+      setCornIntervalInput(String(json.cornHighlightInterval ?? 30));
     }
   }, []);
 
@@ -150,6 +154,7 @@ export default function AdminPage() {
         waterBottleCount?: number;
         showOrders?: boolean;
         showPayFirst?: boolean;
+        cornHighlightInterval?: number;
       }) => {
         setData((prev) => {
           if (!prev) return prev;
@@ -159,10 +164,15 @@ export default function AdminPage() {
             waterBottleCount: payload.waterBottleCount ?? prev.waterBottleCount,
             showOrders: payload.showOrders ?? prev.showOrders,
             showPayFirst: payload.showPayFirst ?? prev.showPayFirst,
+            cornHighlightInterval:
+              payload.cornHighlightInterval ?? prev.cornHighlightInterval,
           };
         });
         if (typeof payload.currentOrder === "number") {
           setOrderInput(String(payload.currentOrder));
+        }
+        if (typeof payload.cornHighlightInterval === "number") {
+          setCornIntervalInput(String(payload.cornHighlightInterval));
         }
       }
     );
@@ -349,6 +359,38 @@ export default function AdminPage() {
       "টিভি স্ক্রিনে Pay First মার্কি চালু করা হয়েছে",
       "টিভি স্ক্রিনে Pay First মার্কি বন্ধ করা হয়েছে"
     );
+
+  const saveCornInterval = async (intervalVal?: number) => {
+    const num =
+      typeof intervalVal === "number"
+        ? Math.max(0, Math.round(intervalVal))
+        : parseInt(cornIntervalInput, 10);
+    if (isNaN(num) || num < 0) return;
+
+    setCornIntervalInput(String(num));
+    setCornIntervalSaving(true);
+    try {
+      const res = await fetch("/api/order", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ cornHighlightInterval: num }),
+      });
+      if (res.ok) {
+        setData((prev) => (prev ? { ...prev, cornHighlightInterval: num } : prev));
+        showToast(
+          num === 0
+            ? "টিভি স্ক্রিনে কর্ন হাইলাইট বন্ধ করা হয়েছে"
+            : `প্রতি ${num} সেকেন্ড পর কর্ন হাইলাইট দেখাবে`
+        );
+      } else {
+        showToast("কর্ন ইন্টারভ্যাল আপডেট ব্যর্থ হয়েছে");
+      }
+    } catch {
+      showToast("নেটওয়ার্ক সমস্যা! আবার চেষ্টা করুন");
+    } finally {
+      setCornIntervalSaving(false);
+    }
+  };
 
   const saveWaterBottleCount = async (newCount: number) => {
     const validCount = Math.max(0, newCount);
@@ -566,6 +608,97 @@ export default function AdminPage() {
                       : "টিভিতে Pay First মার্কি চালু করুন"
                   }
                 />
+              </div>
+            </section>
+
+            <section className="bg-white/5 border border-white/10 rounded-2xl p-4 sm:p-5">
+              <div className="flex items-center justify-between gap-3 mb-3 flex-wrap">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="p-2 rounded-xl bg-yellow-500/20 text-yellow-400 border border-yellow-400/30 shrink-0">
+                    <Sparkles className="w-5 h-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <h2 className="text-base sm:text-lg font-bold text-white/90 leading-tight">
+                      কর্ন স্পটলাইট (Corn Highlight)
+                    </h2>
+                    <p className="text-[11px] sm:text-xs text-white/40 leading-tight">
+                      কত সেকেন্ড পর পর টিভিতে কর্ন হাইলাইট দেখাবে (০ = বন্ধ)
+                    </p>
+                  </div>
+                </div>
+
+                <span
+                  className={`text-xs font-bold px-2.5 py-1 rounded-lg border ${
+                    (data.cornHighlightInterval ?? 30) > 0
+                      ? "bg-yellow-500/15 text-yellow-300 border-yellow-500/30"
+                      : "bg-white/5 text-white/40 border-white/10"
+                  }`}
+                >
+                  {(data.cornHighlightInterval ?? 30) > 0
+                    ? `প্রতি ${data.cornHighlightInterval ?? 30} সেকেন্ডে`
+                    : "বন্ধ (Off)"}
+                </span>
+              </div>
+
+              <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  {[
+                    { label: "বন্ধ", value: 0 },
+                    { label: "১৫স", value: 15 },
+                    { label: "৩০স", value: 30 },
+                    { label: "৪৫স", value: 45 },
+                    { label: "৬০স", value: 60 },
+                  ].map((preset) => {
+                    const active = (data.cornHighlightInterval ?? 30) === preset.value;
+                    return (
+                      <button
+                        key={preset.value}
+                        type="button"
+                        disabled={cornIntervalSaving}
+                        onClick={() => saveCornInterval(preset.value)}
+                        className={`px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border transition-all cursor-pointer active:scale-95 disabled:opacity-50 ${
+                          active
+                            ? "bg-yellow-500/25 text-yellow-300 border-yellow-400/50 shadow-sm"
+                            : "bg-white/5 hover:bg-white/10 text-white/70 border-white/10"
+                        }`}
+                      >
+                        {preset.label}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="h-7 w-px bg-white/10 hidden sm:block" />
+
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    saveCornInterval();
+                  }}
+                  className="flex items-center gap-1.5"
+                >
+                  <input
+                    type="number"
+                    min={0}
+                    max={3600}
+                    value={cornIntervalInput}
+                    onChange={(e) => setCornIntervalInput(e.target.value)}
+                    disabled={cornIntervalSaving}
+                    className="w-20 bg-white/10 border border-white/20 rounded-xl px-2.5 py-1.5 text-sm font-bold text-white text-center focus:outline-none focus:border-yellow-400/60 tabular-nums disabled:opacity-50"
+                    title="সেকেন্ড লিখুন (০ দিলে বন্ধ হবে)"
+                  />
+                  <span className="text-xs text-white/50">সেকেন্ড</span>
+                  <button
+                    type="submit"
+                    disabled={cornIntervalSaving}
+                    className="bg-yellow-500/20 hover:bg-yellow-500/30 text-yellow-300 border border-yellow-500/30 active:scale-95 disabled:opacity-50 font-bold px-3 py-1.5 rounded-xl transition-all text-xs sm:text-sm shrink-0 cursor-pointer flex items-center gap-1"
+                  >
+                    {cornIntervalSaving && (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+                    )}
+                    <span>{cornIntervalSaving ? "..." : "সেট"}</span>
+                  </button>
+                </form>
               </div>
             </section>
 

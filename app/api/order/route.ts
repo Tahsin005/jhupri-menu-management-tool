@@ -5,7 +5,19 @@ import { pusherServer } from "@/lib/pusher-server";
 export async function PATCH(request: Request) {
   await connectDB();
   const body = await request.json();
-  const { currentOrder, waterBottleCount, showOrders, showPayFirst } = body;
+  const {
+    currentOrder,
+    waterBottleCount,
+    showOrders,
+    showPayFirst,
+    cornHighlightInterval,
+  } = body;
+
+  const normalizeInterval = (val: unknown) =>
+    typeof val === "number" && Number.isFinite(val)
+      ? Math.max(0, Math.round(val))
+      : undefined;
+  const parsedInterval = normalizeInterval(cornHighlightInterval);
 
   let state = await OrderState.findOne({});
   if (!state) {
@@ -14,6 +26,7 @@ export async function PATCH(request: Request) {
       waterBottleCount: typeof waterBottleCount === "number" ? Math.max(0, waterBottleCount) : 0,
       showOrders: typeof showOrders === "boolean" ? showOrders : true,
       showPayFirst: typeof showPayFirst === "boolean" ? showPayFirst : true,
+      cornHighlightInterval: parsedInterval ?? 30,
     });
   } else {
     if (typeof currentOrder === "number") {
@@ -28,6 +41,9 @@ export async function PATCH(request: Request) {
     if (typeof showPayFirst === "boolean") {
       state.showPayFirst = showPayFirst;
     }
+    if (parsedInterval !== undefined) {
+      state.cornHighlightInterval = parsedInterval;
+    }
     await state.save();
   }
 
@@ -36,6 +52,7 @@ export async function PATCH(request: Request) {
     waterBottleCount: state.waterBottleCount ?? 0,
     showOrders: state.showOrders ?? true,
     showPayFirst: state.showPayFirst ?? true,
+    cornHighlightInterval: state.cornHighlightInterval ?? 30,
   };
 
   try {

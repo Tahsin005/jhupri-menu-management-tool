@@ -26,7 +26,12 @@ export default function MenuDisplay() {
 
     channel.bind(
       "order-update",
-      (payload: { currentOrder?: number; showOrders?: boolean; showPayFirst?: boolean }) => {
+      (payload: {
+        currentOrder?: number;
+        showOrders?: boolean;
+        showPayFirst?: boolean;
+        cornHighlightInterval?: number;
+      }) => {
         setData((prev) => {
           if (!prev) return prev;
           return {
@@ -34,6 +39,8 @@ export default function MenuDisplay() {
             currentOrder: payload.currentOrder ?? prev.currentOrder,
             showOrders: payload.showOrders ?? prev.showOrders,
             showPayFirst: payload.showPayFirst ?? prev.showPayFirst,
+            cornHighlightInterval:
+              payload.cornHighlightInterval ?? prev.cornHighlightInterval,
           };
         });
       }

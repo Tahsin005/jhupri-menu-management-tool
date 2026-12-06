@@ -32,6 +32,7 @@ async function seedIfEmpty() {
       waterBottleCount: 0,
       showOrders: true,
       showPayFirst: true,
+      cornHighlightInterval: 30,
     });
   }
 }
@@ -51,6 +52,7 @@ export async function GET() {
     waterBottleCount: orderState?.waterBottleCount ?? 0,
     showOrders: orderState?.showOrders ?? true,
     showPayFirst: orderState?.showPayFirst ?? true,
+    cornHighlightInterval: orderState?.cornHighlightInterval ?? 30,
   });
 }
 

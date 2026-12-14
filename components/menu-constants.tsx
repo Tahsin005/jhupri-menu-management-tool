@@ -14,6 +14,38 @@ export interface MenuData {
   cornHighlightInterval?: number;
 }
 
+export const CATEGORY_LABELS: Record<MenuItem["category"], string> = {
+  fuchka: "ফুচকা · Fuchka",
+  chatpati: "চটপটি · Chatpati",
+  corn: "মাসালা কর্ন · Masala Corn",
+};
+
+export const ITEM_PRICES: Record<string, number> = {
+  "Regular Fuchka": 100,
+  "Naga Fuchka": 100,
+  "Shahi Fuchka": 120,
+  "Doi Fuchka": 150,
+  "Regular Chatpati": 90,
+  "Naga Chatpati": 90,
+  "Shahi Chatpati": 110,
+  "Regular Masala Corn": 100,
+  "Sweet Chili Corn": 110,
+  "Naga Corn": 125,
+};
+
+export const ITEM_BN: Record<string, string> = {
+  "Regular Fuchka": "রেগুলার ফুচকা",
+  "Naga Fuchka": "নাগা ফুচকা",
+  "Shahi Fuchka": "শাহী ফুচকা",
+  "Doi Fuchka": "দই ফুচকা",
+  "Regular Chatpati": "রেগুলার চটপটি",
+  "Naga Chatpati": "নাগা চটপটি",
+  "Shahi Chatpati": "শাহী চটপটি",
+  "Regular Masala Corn": "রেগুলার মাসালা কর্ন",
+  "Sweet Chili Corn": "সুইট চিলি কর্ন",
+  "Naga Corn": "নাগা কর্ন",
+};
+
 export interface ItemCoords {
   x1: number;
   y1: number;

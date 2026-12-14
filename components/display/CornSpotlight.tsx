@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import { MenuItem } from "../menu-constants";
+import { ITEM_BN, ITEM_PRICES, MenuItem } from "../menu-constants";
 
 const PER_CORN_DURATION_MS = 4000;
 
@@ -19,8 +19,8 @@ interface CornFlavorMeta {
 const CORN_FLAVORS: CornFlavorMeta[] = [
   {
     en: "Regular Masala Corn",
-    bn: "রেগুলার মাসালা কর্ন",
-    price: 100,
+    bn: ITEM_BN["Regular Masala Corn"],
+    price: ITEM_PRICES["Regular Masala Corn"],
     tagline: "ক্রিমি বাটার, চাট মসলা ও চিলি ফ্লেক্সের ক্লাসিক স্বাদ",
     badge: "CLASSIC MASALA",
     badgeColor: "#fed329",
@@ -28,8 +28,8 @@ const CORN_FLAVORS: CornFlavorMeta[] = [
   },
   {
     en: "Sweet Chili Corn",
-    bn: "সুইট চিলি কর্ন",
-    price: 110,
+    bn: ITEM_BN["Sweet Chili Corn"],
+    price: ITEM_PRICES["Sweet Chili Corn"],
     tagline: "মিষ্টি ও হালকা ঝালের দারুণ ক্রিমি কম্বিনেশন",
     badge: "SWEET & MILD",
     badgeColor: "#fb7185",
@@ -37,8 +37,8 @@ const CORN_FLAVORS: CornFlavorMeta[] = [
   },
   {
     en: "Naga Corn",
-    bn: "নাগা কর্ন",
-    price: 125,
+    bn: ITEM_BN["Naga Corn"],
+    price: ITEM_PRICES["Naga Corn"],
     tagline: "ঝালপ্রেমীদের জন্য নাগা স্পেশাল ফ্লেভার",
     badge: "EXTRA SPICY",
     badgeColor: "#f87171",

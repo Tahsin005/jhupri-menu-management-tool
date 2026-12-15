@@ -33,6 +33,7 @@ async function seedIfEmpty() {
       showOrders: true,
       showPayFirst: true,
       cornHighlightInterval: 30,
+      cornSpotlightPosition: "right-column",
     });
   }
 }
@@ -53,6 +54,7 @@ export async function GET() {
     showOrders: orderState?.showOrders ?? true,
     showPayFirst: orderState?.showPayFirst ?? true,
     cornHighlightInterval: orderState?.cornHighlightInterval ?? 30,
+    cornSpotlightPosition: orderState?.cornSpotlightPosition ?? "right-column",
   });
 }
 

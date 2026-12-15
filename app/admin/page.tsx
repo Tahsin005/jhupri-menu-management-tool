@@ -14,6 +14,7 @@ import {
 import { getPusherClient } from "@/lib/pusher-client";
 import {
   CATEGORY_LABELS,
+  CornSpotlightPosition,
   ITEM_BN,
   ITEM_PRICES,
   MenuData,
@@ -23,11 +24,32 @@ import ConfirmResetModal from "@/components/admin/ConfirmResetModal";
 import SwitchToggle from "@/components/admin/SwitchToggle";
 
 const CORN_INTERVAL_PRESETS = [
-  { label: "বন্ধ", value: 0 },
   { label: "১৫স", value: 15 },
   { label: "৩০স", value: 30 },
   { label: "৪৫স", value: 45 },
   { label: "৬০স", value: 60 },
+];
+
+const CORN_POSITION_OPTIONS: {
+  value: CornSpotlightPosition;
+  label: string;
+  desc: string;
+}[] = [
+  {
+    value: "right-photo",
+    label: "ছবির উপর (ডান পাশে)",
+    desc: "পুরো মেনু দৃশ্যমান থাকবে",
+  },
+  {
+    value: "right-column",
+    label: "ডান কলাম",
+    desc: "ফুচকা ও চটপটি দৃশ্যমান থাকবে",
+  },
+  {
+    value: "full",
+    label: "ফুল স্ক্রিন",
+    desc: "সম্পূর্ণ মেনু জুড়ে দেখাবে",
+  },
 ];
 
 const CATEGORIES = ["fuchka", "chatpati", "corn"] as const;
@@ -45,6 +67,8 @@ export default function AdminPage() {
   const [showPayFirstSaving, setShowPayFirstSaving] = useState(false);
   const [cornIntervalInput, setCornIntervalInput] = useState("30");
   const [cornIntervalSaving, setCornIntervalSaving] = useState(false);
+  const [cornPositionSaving, setCornPositionSaving] = useState(false);
+  const lastCornIntervalRef = useRef(30);
   const [waterSaving, setWaterSaving] = useState(false);
   const [showResetWaterModal, setShowResetWaterModal] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -80,7 +104,11 @@ export default function AdminPage() {
       const json: MenuData = await res.json();
       setData(json);
       setOrderInput(String(json.currentOrder));
-      setCornIntervalInput(String(json.cornHighlightInterval ?? 30));
+      const initialInterval = json.cornHighlightInterval ?? 30;
+      setCornIntervalInput(String(initialInterval));
+      if (initialInterval > 0) {
+        lastCornIntervalRef.current = initialInterval;
+      }
     }
   }, []);
 
@@ -101,7 +129,11 @@ export default function AdminPage() {
         const json: MenuData = await res.json();
         setData(json);
         setOrderInput(String(json.currentOrder));
-        setCornIntervalInput(String(json.cornHighlightInterval ?? 30));
+        const initialInterval = json.cornHighlightInterval ?? 30;
+      setCornIntervalInput(String(initialInterval));
+      if (initialInterval > 0) {
+        lastCornIntervalRef.current = initialInterval;
+      }
       }
     })();
 
@@ -116,6 +148,7 @@ export default function AdminPage() {
         showOrders?: boolean;
         showPayFirst?: boolean;
         cornHighlightInterval?: number;
+        cornSpotlightPosition?: CornSpotlightPosition;
       }) => {
         setData((prev) => {
           if (!prev) return prev;
@@ -127,6 +160,8 @@ export default function AdminPage() {
             showPayFirst: payload.showPayFirst ?? prev.showPayFirst,
             cornHighlightInterval:
               payload.cornHighlightInterval ?? prev.cornHighlightInterval,
+            cornSpotlightPosition:
+              payload.cornSpotlightPosition ?? prev.cornSpotlightPosition,
           };
         });
         if (typeof payload.currentOrder === "number") {
@@ -134,6 +169,9 @@ export default function AdminPage() {
         }
         if (typeof payload.cornHighlightInterval === "number") {
           setCornIntervalInput(String(payload.cornHighlightInterval));
+          if (payload.cornHighlightInterval > 0) {
+            lastCornIntervalRef.current = payload.cornHighlightInterval;
+          }
         }
       }
     );
@@ -277,6 +315,9 @@ export default function AdminPage() {
         : parseInt(cornIntervalInput, 10);
     if (isNaN(num) || num < 0) return;
 
+    if (num > 0) {
+      lastCornIntervalRef.current = num;
+    }
     setCornIntervalInput(String(num));
     setCornIntervalSaving(true);
     try {
@@ -299,6 +340,28 @@ export default function AdminPage() {
       showToast("নেটওয়ার্ক সমস্যা! আবার চেষ্টা করুন");
     } finally {
       setCornIntervalSaving(false);
+    }
+  };
+
+  const saveCornPosition = async (position: CornSpotlightPosition) => {
+    setData((prev) => (prev ? { ...prev, cornSpotlightPosition: position } : prev));
+    setCornPositionSaving(true);
+    try {
+      const res = await fetch("/api/order", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ cornSpotlightPosition: position }),
+      });
+      if (res.ok) {
+        const option = CORN_POSITION_OPTIONS.find((o) => o.value === position);
+        showToast(`কর্ন স্পটলাইট পজিশন: ${option?.label ?? position}`);
+      } else {
+        showToast("কর্ন পজিশন আপডেট ব্যর্থ হয়েছে");
+      }
+    } catch {
+      showToast("নেটওয়ার্ক সমস্যা! আবার চেষ্টা করুন");
+    } finally {
+      setCornPositionSaving(false);
     }
   };
 
@@ -690,84 +753,130 @@ export default function AdminPage() {
                   }
                 />
               </div>
+            </section>
 
-              <div className="p-5 flex flex-col gap-4">
-                <div className="flex items-center justify-between gap-3 flex-wrap">
-                  <div>
-                    <h2 className="text-base font-semibold text-white tracking-tight">
-                      কর্ন স্পটলাইট
-                    </h2>
-                    <p className="text-sm text-white/50 mt-0.5">
-                      কত সেকেন্ড পর পর টিভিতে কর্ন হাইলাইট দেখাবে (০ = বন্ধ)
-                    </p>
-                  </div>
-
-                  <span className="text-xs font-medium text-white/55 tabular-nums">
+            <section className="bg-[#160b05] border border-white/[0.08] rounded-2xl p-5 flex flex-col gap-4">
+              <div className="flex items-center justify-between gap-3 flex-wrap">
+                <div>
+                  <h2 className="text-base font-semibold text-white tracking-tight">
+                    কর্ন স্পটলাইট
+                  </h2>
+                  <p className="text-sm text-white/50 mt-0.5">
                     {(data.cornHighlightInterval ?? 30) > 0
-                      ? `প্রতি ${data.cornHighlightInterval ?? 30} সেকেন্ডে`
-                      : "বন্ধ"}
-                  </span>
+                      ? `প্রতি ${data.cornHighlightInterval ?? 30} সেকেন্ড পর পর টিভিতে দেখাবে`
+                      : "টিভিতে কর্ন স্পটলাইট বর্তমানে বন্ধ আছে"}
+                  </p>
                 </div>
 
-                <div className="flex items-center gap-2.5 sm:gap-3 flex-wrap">
-                  <div className="flex items-center gap-1.5 flex-wrap">
-                    {CORN_INTERVAL_PRESETS.map((preset) => {
-                      const active =
-                        (data.cornHighlightInterval ?? 30) === preset.value;
-                      return (
-                        <button
-                          key={preset.value}
-                          type="button"
-                          disabled={cornIntervalSaving}
-                          onClick={() => saveCornInterval(preset.value)}
-                          className={`min-h-[44px] px-3.5 rounded-xl text-sm font-medium border transition-all cursor-pointer active:scale-[0.98] disabled:opacity-50 ${
-                            active
-                              ? preset.value === 0
-                                ? "bg-rose-500/15 text-rose-200 border-rose-400/40 font-semibold"
-                                : "bg-amber-500/20 text-amber-200 border-amber-400/50 font-semibold"
-                              : "bg-white/[0.04] hover:bg-white/[0.08] text-white/60 border-white/[0.08]"
+                <SwitchToggle
+                  enabled={(data.cornHighlightInterval ?? 30) > 0}
+                  saving={cornIntervalSaving}
+                  onToggle={() =>
+                    saveCornInterval(
+                      (data.cornHighlightInterval ?? 30) > 0
+                        ? 0
+                        : lastCornIntervalRef.current
+                    )
+                  }
+                  title={
+                    (data.cornHighlightInterval ?? 30) > 0
+                      ? "টিভিতে কর্ন স্পটলাইট বন্ধ করুন"
+                      : "টিভিতে কর্ন স্পটলাইট চালু করুন"
+                  }
+                />
+              </div>
+
+              <div className="flex items-center gap-2.5 sm:gap-3 flex-wrap">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  {CORN_INTERVAL_PRESETS.map((preset) => {
+                    const active =
+                      (data.cornHighlightInterval ?? 30) === preset.value;
+                    return (
+                      <button
+                        key={preset.value}
+                        type="button"
+                        disabled={cornIntervalSaving}
+                        onClick={() => saveCornInterval(preset.value)}
+                        className={`min-h-[44px] px-3.5 rounded-xl text-sm font-medium border transition-all cursor-pointer active:scale-[0.98] disabled:opacity-50 ${
+                          active
+                            ? "bg-amber-500/20 text-amber-200 border-amber-400/50 font-semibold"
+                            : "bg-white/[0.04] hover:bg-white/[0.08] text-white/60 border-white/[0.08]"
+                        }`}
+                      >
+                        {preset.label}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <span
+                  className="hidden sm:block w-px h-7 bg-white/[0.08]"
+                  aria-hidden="true"
+                />
+
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    saveCornInterval();
+                  }}
+                  className="flex items-center gap-2"
+                >
+                  <input
+                    type="number"
+                    min={0}
+                    max={3600}
+                    value={cornIntervalInput}
+                    onChange={(e) => setCornIntervalInput(e.target.value)}
+                    disabled={cornIntervalSaving}
+                    aria-label="কর্ন স্পটলাইট ইন্টারভ্যাল (সেকেন্ড)"
+                    className="min-h-[44px] w-20 bg-white/[0.05] border border-white/[0.1] rounded-xl px-2.5 text-sm font-semibold text-white text-center focus:outline-none focus:border-white/30 tabular-nums disabled:opacity-50"
+                  />
+                  <span className="text-xs text-white/45">সেকেন্ড</span>
+                  <button
+                    type="submit"
+                    disabled={cornIntervalSaving}
+                    className="min-h-[44px] bg-white/[0.05] hover:bg-white/[0.1] text-white/85 border border-white/[0.08] active:scale-[0.98] disabled:opacity-50 font-medium px-3.5 rounded-xl transition-all text-sm shrink-0 cursor-pointer flex items-center gap-1.5"
+                  >
+                    {cornIntervalSaving && (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+                    )}
+                    <span>{cornIntervalSaving ? "..." : "সেট"}</span>
+                  </button>
+                </form>
+              </div>
+
+              <div className="pt-3 border-t border-white/[0.06] flex flex-col gap-2.5">
+                <span className="text-xs font-medium text-white/55">
+                  ডিসপ্লে পজিশন
+                </span>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  {CORN_POSITION_OPTIONS.map((option) => {
+                    const active =
+                      (data.cornSpotlightPosition ?? "right-column") ===
+                      option.value;
+                    return (
+                      <button
+                        key={option.value}
+                        type="button"
+                        disabled={cornPositionSaving}
+                        onClick={() => saveCornPosition(option.value)}
+                        className={`text-left px-3.5 py-2.5 rounded-xl border transition-all cursor-pointer active:scale-[0.98] disabled:opacity-50 ${
+                          active
+                            ? "bg-amber-500/20 text-amber-200 border-amber-400/50"
+                            : "bg-white/[0.04] hover:bg-white/[0.08] text-white/75 border-white/[0.08]"
+                        }`}
+                      >
+                        <div className="text-sm font-semibold">{option.label}</div>
+                        <div
+                          className={`text-xs mt-0.5 ${
+                            active ? "text-amber-200/75" : "text-white/45"
                           }`}
                         >
-                          {preset.label}
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  <span
-                    className="hidden sm:block w-px h-7 bg-white/[0.08]"
-                    aria-hidden="true"
-                  />
-
-                  <form
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      saveCornInterval();
-                    }}
-                    className="flex items-center gap-2"
-                  >
-                    <input
-                      type="number"
-                      min={0}
-                      max={3600}
-                      value={cornIntervalInput}
-                      onChange={(e) => setCornIntervalInput(e.target.value)}
-                      disabled={cornIntervalSaving}
-                      aria-label="কর্ন স্পটলাইট ইন্টারভ্যাল (সেকেন্ড)"
-                      className="min-h-[44px] w-20 bg-white/[0.05] border border-white/[0.1] rounded-xl px-2.5 text-sm font-semibold text-white text-center focus:outline-none focus:border-white/30 tabular-nums disabled:opacity-50"
-                    />
-                    <span className="text-xs text-white/45">সেকেন্ড</span>
-                    <button
-                      type="submit"
-                      disabled={cornIntervalSaving}
-                      className="min-h-[44px] bg-white/[0.05] hover:bg-white/[0.1] text-white/85 border border-white/[0.08] active:scale-[0.98] disabled:opacity-50 font-medium px-3.5 rounded-xl transition-all text-sm shrink-0 cursor-pointer flex items-center gap-1.5"
-                    >
-                      {cornIntervalSaving && (
-                        <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
-                      )}
-                      <span>{cornIntervalSaving ? "..." : "সেট"}</span>
-                    </button>
-                  </form>
+                          {option.desc}
+                        </div>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             </section>

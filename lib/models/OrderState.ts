@@ -6,6 +6,7 @@ export interface IOrderState extends Document {
   showOrders: boolean;
   showPayFirst: boolean;
   cornHighlightInterval: number;
+  cornSpotlightPosition: "full" | "right-photo" | "right-column";
 }
 
 const OrderStateSchema = new Schema<IOrderState>(
@@ -15,6 +16,11 @@ const OrderStateSchema = new Schema<IOrderState>(
     showOrders: { type: Boolean, default: true },
     showPayFirst: { type: Boolean, default: true },
     cornHighlightInterval: { type: Number, default: 30 },
+    cornSpotlightPosition: {
+      type: String,
+      enum: ["full", "right-photo", "right-column"],
+      default: "right-column",
+    },
   },
   { timestamps: true }
 );

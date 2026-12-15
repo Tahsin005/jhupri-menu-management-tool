@@ -3,7 +3,7 @@
 import { useEffect, useState, useCallback } from "react";
 import Image from "next/image";
 import { getPusherClient } from "@/lib/pusher-client";
-import { MenuData } from "@/components/menu-constants";
+import { CornSpotlightPosition, MenuData } from "@/components/menu-constants";
 import ImageMenuDisplay from "@/components/ImageMenuDisplay";
 
 export default function MenuDisplay() {
@@ -31,6 +31,7 @@ export default function MenuDisplay() {
         showOrders?: boolean;
         showPayFirst?: boolean;
         cornHighlightInterval?: number;
+        cornSpotlightPosition?: CornSpotlightPosition;
       }) => {
         setData((prev) => {
           if (!prev) return prev;
@@ -41,6 +42,8 @@ export default function MenuDisplay() {
             showPayFirst: payload.showPayFirst ?? prev.showPayFirst,
             cornHighlightInterval:
               payload.cornHighlightInterval ?? prev.cornHighlightInterval,
+            cornSpotlightPosition:
+              payload.cornSpotlightPosition ?? prev.cornSpotlightPosition,
           };
         });
       }

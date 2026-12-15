@@ -5,6 +5,8 @@ export interface MenuItem {
   available: boolean;
 }
 
+export type CornSpotlightPosition = "full" | "right-photo" | "right-column";
+
 export interface MenuData {
   items: MenuItem[];
   currentOrder: number;
@@ -12,6 +14,7 @@ export interface MenuData {
   showOrders?: boolean;
   showPayFirst?: boolean;
   cornHighlightInterval?: number;
+  cornSpotlightPosition?: CornSpotlightPosition;
 }
 
 export const CATEGORY_LABELS: Record<MenuItem["category"], string> = {

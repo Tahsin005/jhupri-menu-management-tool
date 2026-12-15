@@ -19,6 +19,7 @@ export default function ImageMenuDisplay({ data }: Props) {
   const showPayFirst = data.showPayFirst !== false;
   const currentOrder = data.currentOrder ?? 1;
   const cornHighlightInterval = data.cornHighlightInterval ?? 30;
+  const cornSpotlightPosition = data.cornSpotlightPosition ?? "right-column";
 
   return (
     <div className="w-full h-full flex items-center justify-center bg-[#0c0502] overflow-hidden select-none">
@@ -59,6 +60,7 @@ export default function ImageMenuDisplay({ data }: Props) {
           <CornSpotlight
             items={data.items}
             intervalSeconds={cornHighlightInterval}
+            position={cornSpotlightPosition}
           />
 
           {showPayFirst && <PayFirstMarquee />}

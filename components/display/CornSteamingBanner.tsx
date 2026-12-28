@@ -31,7 +31,7 @@ export default function CornSteamingBanner({
   items,
   steamingUntil,
 }: CornSteamingBannerProps) {
-  const [now, setNow] = useState(() => Date.now());
+  const [now, setNow] = useState(0);
 
   useEffect(() => {
     if (!steamingUntil) return;
@@ -50,7 +50,7 @@ export default function CornSteamingBanner({
     return match ? match.available : true;
   });
 
-  const remainingMs = steamingUntil ? steamingUntil - now : 0;
+  const remainingMs = steamingUntil && now > 0 ? steamingUntil - now : 0;
   if (!steamingUntil || remainingMs <= 0 || !hasAvailableCorn) {
     return null;
   }

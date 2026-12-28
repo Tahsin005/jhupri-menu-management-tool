@@ -81,7 +81,7 @@ export default function AdminPage() {
   const lastCornIntervalRef = useRef(30);
   const [cornSteamingMinutesInput, setCornSteamingMinutesInput] = useState("20");
   const [cornSteamingSaving, setCornSteamingSaving] = useState(false);
-  const [nowMs, setNowMs] = useState(() => Date.now());
+  const [nowMs, setNowMs] = useState(0);
   const [toast, setToast] = useState<string | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [orderFlash, setOrderFlash] = useState(false);
@@ -391,7 +391,8 @@ export default function AdminPage() {
     data?.items.filter((i) => i.category === "corn" && i.available).length ?? 0;
   const hasAvailableCorn = availableCornCount > 0;
   const cornSteamingUntil = data?.cornSteamingUntil ?? null;
-  const cornSteamingRemainingMs = cornSteamingUntil ? cornSteamingUntil - nowMs : 0;
+  const cornSteamingRemainingMs =
+    cornSteamingUntil && nowMs > 0 ? cornSteamingUntil - nowMs : 0;
   const isCornSteaming = Boolean(
     hasAvailableCorn && cornSteamingUntil && cornSteamingRemainingMs > 0
   );

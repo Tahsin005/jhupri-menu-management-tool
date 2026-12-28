@@ -7,6 +7,8 @@ export interface IOrderState extends Document {
   showPayFirst: boolean;
   cornHighlightInterval: number;
   cornSpotlightPosition: "full" | "right-photo" | "right-column";
+  cornSteamingUntil: Date | null;
+  cornSteamingMinutes: number;
 }
 
 const OrderStateSchema = new Schema<IOrderState>(
@@ -21,6 +23,8 @@ const OrderStateSchema = new Schema<IOrderState>(
       enum: ["full", "right-photo", "right-column"],
       default: "right-column",
     },
+    cornSteamingUntil: { type: Date, default: null },
+    cornSteamingMinutes: { type: Number, default: 20 },
   },
   { timestamps: true }
 );

@@ -55,6 +55,7 @@ interface CornSpotlightProps {
   items: MenuItem[];
   intervalSeconds: number;
   position?: CornSpotlightPosition;
+  paused?: boolean;
 }
 
 const POSITION_BOUNDS: Record<
@@ -74,6 +75,7 @@ export default function CornSpotlight({
   items,
   intervalSeconds,
   position = "right-column",
+  paused = false,
 }: CornSpotlightProps) {
   const [isSpotlightOpen, setIsSpotlightOpen] = useState(false);
   const [activeSlot, setActiveSlot] = useState(0);
@@ -87,11 +89,14 @@ export default function CornSpotlight({
   });
 
   const availableFlavors = cornItems.filter((c) => c.available);
-  const canShowSpotlight = intervalSeconds > 0 && availableFlavors.length > 0;
+  const canShowSpotlight = !paused && intervalSeconds > 0 && availableFlavors.length > 0;
   const showSpotlight = canShowSpotlight && isSpotlightOpen;
 
   useEffect(() => {
-    if (!canShowSpotlight) return;
+    if (!canShowSpotlight) {
+      const resetTimer = setTimeout(() => setIsSpotlightOpen(false), 0);
+      return () => clearTimeout(resetTimer);
+    }
 
     if (!isSpotlightOpen) {
       const waitTimer = setTimeout(() => {

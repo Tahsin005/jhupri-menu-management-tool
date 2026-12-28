@@ -34,6 +34,8 @@ async function seedIfEmpty() {
       showPayFirst: true,
       cornHighlightInterval: 30,
       cornSpotlightPosition: "right-column",
+      cornSteamingUntil: null,
+      cornSteamingMinutes: 20,
     });
   }
 }
@@ -47,6 +49,12 @@ export async function GET() {
     OrderState.findOne({}).lean(),
   ]);
 
+  const steamingUntilMs = orderState?.cornSteamingUntil
+    ? new Date(orderState.cornSteamingUntil).getTime()
+    : null;
+  const activeSteamingUntil =
+    steamingUntilMs && steamingUntilMs > Date.now() ? steamingUntilMs : null;
+
   return Response.json({
     items,
     currentOrder: orderState?.currentOrder ?? 1,
@@ -55,6 +63,8 @@ export async function GET() {
     showPayFirst: orderState?.showPayFirst ?? true,
     cornHighlightInterval: orderState?.cornHighlightInterval ?? 30,
     cornSpotlightPosition: orderState?.cornSpotlightPosition ?? "right-column",
+    cornSteamingUntil: activeSteamingUntil,
+    cornSteamingMinutes: orderState?.cornSteamingMinutes ?? 20,
   });
 }
 

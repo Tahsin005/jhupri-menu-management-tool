@@ -23,11 +23,21 @@ import {
 import ConfirmResetModal from "@/components/admin/ConfirmResetModal";
 import SwitchToggle from "@/components/admin/SwitchToggle";
 
+const getNowMs = () => Date.now();
+
 const CORN_INTERVAL_PRESETS = [
   { label: "১৫স", value: 15 },
   { label: "৩০স", value: 30 },
   { label: "৪৫স", value: 45 },
   { label: "৬০স", value: 60 },
+];
+
+const CORN_STEAMING_PRESETS = [
+  { label: "১০মি", value: 10 },
+  { label: "১৫মি", value: 15 },
+  { label: "২০মি", value: 20 },
+  { label: "২৫মি", value: 25 },
+  { label: "৩০মি", value: 30 },
 ];
 
 const CORN_POSITION_OPTIONS: {
@@ -69,8 +79,9 @@ export default function AdminPage() {
   const [cornIntervalSaving, setCornIntervalSaving] = useState(false);
   const [cornPositionSaving, setCornPositionSaving] = useState(false);
   const lastCornIntervalRef = useRef(30);
-  const [waterSaving, setWaterSaving] = useState(false);
-  const [showResetWaterModal, setShowResetWaterModal] = useState(false);
+  const [cornSteamingMinutesInput, setCornSteamingMinutesInput] = useState("20");
+  const [cornSteamingSaving, setCornSteamingSaving] = useState(false);
+  const [nowMs, setNowMs] = useState(() => Date.now());
   const [toast, setToast] = useState<string | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [orderFlash, setOrderFlash] = useState(false);
@@ -109,6 +120,7 @@ export default function AdminPage() {
       if (initialInterval > 0) {
         lastCornIntervalRef.current = initialInterval;
       }
+      setCornSteamingMinutesInput(String(json.cornSteamingMinutes ?? 20));
     }
   }, []);
 
@@ -134,6 +146,7 @@ export default function AdminPage() {
       if (initialInterval > 0) {
         lastCornIntervalRef.current = initialInterval;
       }
+      setCornSteamingMinutesInput(String(json.cornSteamingMinutes ?? 20));
       }
     })();
 
@@ -144,24 +157,30 @@ export default function AdminPage() {
       "order-update",
       (payload: {
         currentOrder?: number;
-        waterBottleCount?: number;
         showOrders?: boolean;
         showPayFirst?: boolean;
         cornHighlightInterval?: number;
         cornSpotlightPosition?: CornSpotlightPosition;
+        cornSteamingUntil?: number | null;
+        cornSteamingMinutes?: number;
       }) => {
         setData((prev) => {
           if (!prev) return prev;
           return {
             ...prev,
             currentOrder: payload.currentOrder ?? prev.currentOrder,
-            waterBottleCount: payload.waterBottleCount ?? prev.waterBottleCount,
             showOrders: payload.showOrders ?? prev.showOrders,
             showPayFirst: payload.showPayFirst ?? prev.showPayFirst,
             cornHighlightInterval:
               payload.cornHighlightInterval ?? prev.cornHighlightInterval,
             cornSpotlightPosition:
               payload.cornSpotlightPosition ?? prev.cornSpotlightPosition,
+            cornSteamingUntil:
+              payload.cornSteamingUntil !== undefined
+                ? payload.cornSteamingUntil
+                : prev.cornSteamingUntil,
+            cornSteamingMinutes:
+              payload.cornSteamingMinutes ?? prev.cornSteamingMinutes,
           };
         });
         if (typeof payload.currentOrder === "number") {
@@ -172,6 +191,9 @@ export default function AdminPage() {
           if (payload.cornHighlightInterval > 0) {
             lastCornIntervalRef.current = payload.cornHighlightInterval;
           }
+        }
+        if (typeof payload.cornSteamingMinutes === "number") {
+          setCornSteamingMinutesInput(String(payload.cornSteamingMinutes));
         }
       }
     );
@@ -365,30 +387,129 @@ export default function AdminPage() {
     }
   };
 
-  const saveWaterBottleCount = async (newCount: number) => {
-    const validCount = Math.max(0, newCount);
-    setData((prev) => (prev ? { ...prev, waterBottleCount: validCount } : prev));
-    setWaterSaving(true);
+  const availableCornCount =
+    data?.items.filter((i) => i.category === "corn" && i.available).length ?? 0;
+  const hasAvailableCorn = availableCornCount > 0;
+  const cornSteamingUntil = data?.cornSteamingUntil ?? null;
+  const cornSteamingRemainingMs = cornSteamingUntil ? cornSteamingUntil - nowMs : 0;
+  const isCornSteaming = Boolean(
+    hasAvailableCorn && cornSteamingUntil && cornSteamingRemainingMs > 0
+  );
+
+  useEffect(() => {
+    if (!cornSteamingUntil) return;
+    const syncTimer = setTimeout(() => setNowMs(Date.now()), 0);
+    const interval = setInterval(() => {
+      const currentNow = Date.now();
+      setNowMs(currentNow);
+      if (currentNow >= cornSteamingUntil) {
+        clearInterval(interval);
+        setData((prev) => (prev ? { ...prev, cornSteamingUntil: null } : prev));
+        showToast("কর্ন স্টিম শেষ হয়েছে! অর্ডার নেওয়া যাবে");
+        fetch("/api/order", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ cornSteamingUntil: null }),
+        }).catch(() => {});
+      }
+    }, 1000);
+    return () => {
+      clearTimeout(syncTimer);
+      clearInterval(interval);
+    };
+  }, [cornSteamingUntil, showToast]);
+
+  const updateCornSteaming = async (
+    nextUntil: number | null,
+    nextMinutes?: number,
+    toastMsg?: string
+  ) => {
+    setCornSteamingSaving(true);
+    if (nextUntil) {
+      setNowMs(getNowMs());
+    }
     try {
+      const body: {
+        cornSteamingUntil: number | null;
+        cornSteamingMinutes?: number;
+      } = { cornSteamingUntil: nextUntil };
+      if (typeof nextMinutes === "number") {
+        body.cornSteamingMinutes = nextMinutes;
+      }
       const res = await fetch("/api/order", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ waterBottleCount: validCount }),
+        body: JSON.stringify(body),
       });
       if (res.ok) {
-        showToast(
-          validCount === 0
-            ? "পানির বোতল কাউন্ট রিসেট করা হয়েছে"
-            : `পানির বোতল: ${validCount} টি`
+        const payload = await res.json();
+        setData((prev) =>
+          prev
+            ? {
+                ...prev,
+                cornSteamingUntil: payload.cornSteamingUntil ?? null,
+                cornSteamingMinutes:
+                  payload.cornSteamingMinutes ?? prev.cornSteamingMinutes,
+              }
+            : prev
         );
+        if (toastMsg) showToast(toastMsg);
       } else {
-        showToast("কাউন্ট আপডেট ব্যর্থ হয়েছে");
+        showToast("কর্ন স্টিমিং আপডেট ব্যর্থ হয়েছে");
       }
     } catch {
       showToast("নেটওয়ার্ক সমস্যা! আবার চেষ্টা করুন");
     } finally {
-      setWaterSaving(false);
+      setCornSteamingSaving(false);
     }
+  };
+
+  const toggleCornSteaming = () => {
+    if (isCornSteaming) {
+      updateCornSteaming(null, undefined, "কর্ন স্টিমিং মোড বন্ধ করা হয়েছে");
+      return;
+    }
+    if (!hasAvailableCorn) {
+      showToast("সব কর্ন আইটেম বন্ধ আছে");
+      return;
+    }
+    const parsedInput = parseInt(cornSteamingMinutesInput, 10);
+    const mins = Math.min(
+      120,
+      Math.max(1, !isNaN(parsedInput) && parsedInput >= 1 ? parsedInput : (data?.cornSteamingMinutes ?? 20))
+    );
+    updateCornSteaming(
+      getNowMs() + mins * 60_000,
+      mins,
+      `কর্ন স্টিমিং শুরু হয়েছে (${mins} মিনিট)`
+    );
+  };
+
+  const saveCornSteamingMinutes = async (minutesVal?: number) => {
+    const raw =
+      typeof minutesVal === "number"
+        ? minutesVal
+        : parseInt(cornSteamingMinutesInput, 10);
+    if (isNaN(raw) || raw < 1) return;
+    const mins = Math.min(120, Math.round(raw));
+    setCornSteamingMinutesInput(String(mins));
+    const nextUntil = isCornSteaming ? getNowMs() + mins * 60_000 : null;
+    await updateCornSteaming(
+      nextUntil,
+      mins,
+      isCornSteaming
+        ? `স্টিমিং টাইমার ${mins} মিনিটে রিসেট হয়েছে`
+        : `স্টিমিং সময় ${mins} মিনিট সেট করা হয়েছে`
+    );
+  };
+
+  const extendCornSteaming = (extraMinutes: number) => {
+    const base = isCornSteaming && cornSteamingUntil ? cornSteamingUntil : getNowMs();
+    updateCornSteaming(
+      base + extraMinutes * 60_000,
+      undefined,
+      `স্টিমিং সময় আরও ${extraMinutes} মিনিট বাড়ানো হয়েছে`
+    );
   };
 
   const anyOrderBusy =
@@ -670,57 +791,119 @@ export default function AdminPage() {
               })}
             </section>
 
-            <section className="bg-[#160b05] border border-sky-500/20 rounded-2xl p-5">
-              <div className="flex items-center justify-between gap-4 flex-wrap">
+            <section
+              className={`bg-[#160b05] border rounded-2xl p-5 flex flex-col gap-4 transition-colors ${
+                isCornSteaming ? "border-amber-400/45" : "border-white/[0.08]"
+              }`}
+            >
+              <div className="flex items-center justify-between gap-3 flex-wrap">
                 <div>
-                  <h2 className="text-base font-semibold text-white tracking-tight">
-                    অতিরিক্ত পানির বোতল
-                  </h2>
-                  <div className="flex items-baseline gap-2 mt-1">
-                    <span className="text-sm text-white/55">মোট বিক্রিত:</span>
-                    <span className="text-2xl font-bold text-sky-300 tabular-nums">
-                      {data.waterBottleCount ?? 0}
-                    </span>
-                    <span className="text-xs text-sky-200/60">টি</span>
+                  <div className="flex items-center gap-2.5 flex-wrap">
+                    <h2 className="text-base font-semibold text-white tracking-tight">
+                      কর্ন স্টিমিং টাইমার
+                    </h2>
+                    {isCornSteaming && (
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-200 text-xs font-bold tabular-nums">
+                        <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
+                        {`${String(
+                          Math.floor(Math.ceil(cornSteamingRemainingMs / 1000) / 60)
+                        ).padStart(2, "0")}:${String(
+                          Math.ceil(cornSteamingRemainingMs / 1000) % 60
+                        ).padStart(2, "0")}`}
+                      </span>
+                    )}
                   </div>
+                  <p className="text-sm text-white/50 mt-0.5">
+                    {!hasAvailableCorn
+                      ? "সব কর্ন আইটেম বন্ধ আছে • স্টিমিং চালু করতে অন্তত একটি কর্ন চালু করুন"
+                      : isCornSteaming
+                        ? "টিভিতে স্টিমিং নোটিশ চলছে • টাইমার শেষ হলে স্বয়ংক্রিয়ভাবে বন্ধ হবে"
+                        : `চালু করলে ${data.cornSteamingMinutes ?? 20} মিনিটের কাউন্টডাউন শুরু হবে`}
+                  </p>
                 </div>
 
-                <div className="flex items-center gap-2 flex-wrap">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      saveWaterBottleCount((data.waterBottleCount ?? 0) - 1)
-                    }
-                    disabled={waterSaving || (data.waterBottleCount ?? 0) <= 0}
-                    className="min-h-[44px] flex items-center gap-1.5 bg-white/[0.05] hover:bg-white/[0.1] active:scale-[0.98] disabled:opacity-25 disabled:pointer-events-none text-white/85 font-medium px-3.5 rounded-xl border border-white/[0.08] transition-all text-base leading-normal cursor-pointer"
-                  >
-                    <Minus className="w-4 h-4" />
-                    <span>-১</span>
-                  </button>
+                <SwitchToggle
+                  enabled={isCornSteaming}
+                  saving={cornSteamingSaving || (!isCornSteaming && !hasAvailableCorn)}
+                  onToggle={toggleCornSteaming}
+                  title={
+                    !hasAvailableCorn && !isCornSteaming
+                      ? "সব কর্ন আইটেম বন্ধ আছে"
+                      : isCornSteaming
+                        ? "কর্ন স্টিমিং মোড বন্ধ করুন"
+                        : "কর্ন স্টিমিং মোড চালু করুন"
+                  }
+                />
+              </div>
 
-                  <button
-                    type="button"
-                    onClick={() =>
-                      saveWaterBottleCount((data.waterBottleCount ?? 0) + 1)
-                    }
-                    disabled={waterSaving}
-                    className="min-h-[44px] flex items-center gap-1.5 bg-sky-500/15 hover:bg-sky-500/25 active:scale-[0.98] disabled:opacity-50 text-sky-200 font-semibold px-4 rounded-xl border border-sky-400/35 transition-all text-base leading-normal cursor-pointer"
-                  >
-                    <Plus className="w-4 h-4" />
-                    <span>+১ বোতল</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setShowResetWaterModal(true)}
-                    disabled={waterSaving || (data.waterBottleCount ?? 0) === 0}
-                    className="min-h-[44px] flex items-center gap-1.5 px-3 rounded-xl text-white/45 hover:text-rose-400 hover:bg-rose-500/10 disabled:opacity-25 disabled:pointer-events-none transition-colors text-xs font-medium cursor-pointer"
-                    title="কাউন্ট রিসেট করুন"
-                  >
-                    <RotateCcw className="w-3.5 h-3.5" />
-                    <span>রিসেট</span>
-                  </button>
+              <div className="flex items-center gap-2.5 sm:gap-3 flex-wrap">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  {CORN_STEAMING_PRESETS.map((preset) => {
+                    const active =
+                      (data.cornSteamingMinutes ?? 20) === preset.value;
+                    return (
+                      <button
+                        key={preset.value}
+                        type="button"
+                        disabled={cornSteamingSaving}
+                        onClick={() => saveCornSteamingMinutes(preset.value)}
+                        className={`min-h-[44px] px-3.5 rounded-xl text-sm font-medium border transition-all cursor-pointer active:scale-[0.98] disabled:opacity-50 ${
+                          active
+                            ? "bg-amber-500/20 text-amber-200 border-amber-400/50 font-semibold"
+                            : "bg-white/[0.04] hover:bg-white/[0.08] text-white/60 border-white/[0.08]"
+                        }`}
+                      >
+                        {preset.label}
+                      </button>
+                    );
+                  })}
                 </div>
+
+                <span
+                  className="hidden sm:block w-px h-7 bg-white/[0.08]"
+                  aria-hidden="true"
+                />
+
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    saveCornSteamingMinutes();
+                  }}
+                  className="flex items-center gap-2"
+                >
+                  <input
+                    type="number"
+                    min={1}
+                    max={120}
+                    value={cornSteamingMinutesInput}
+                    onChange={(e) => setCornSteamingMinutesInput(e.target.value)}
+                    disabled={cornSteamingSaving}
+                    aria-label="কর্ন স্টিমিং সময় (মিনিট)"
+                    className="min-h-[44px] w-20 bg-white/[0.05] border border-white/[0.1] rounded-xl px-2.5 text-sm font-semibold text-white text-center focus:outline-none focus:border-white/30 tabular-nums disabled:opacity-50"
+                  />
+                  <span className="text-xs text-white/45">মিনিট</span>
+                  <button
+                    type="submit"
+                    disabled={cornSteamingSaving}
+                    className="min-h-[44px] bg-white/[0.05] hover:bg-white/[0.1] text-white/85 border border-white/[0.08] active:scale-[0.98] disabled:opacity-50 font-medium px-3.5 rounded-xl transition-all text-sm shrink-0 cursor-pointer flex items-center gap-1.5"
+                  >
+                    {cornSteamingSaving && (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+                    )}
+                    <span>{cornSteamingSaving ? "..." : "সেট"}</span>
+                  </button>
+                </form>
+
+                {isCornSteaming && (
+                  <button
+                    type="button"
+                    disabled={cornSteamingSaving}
+                    onClick={() => extendCornSteaming(5)}
+                    className="min-h-[44px] bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-400/35 active:scale-[0.98] disabled:opacity-50 font-medium px-3.5 rounded-xl transition-all text-sm shrink-0 cursor-pointer"
+                  >
+                    +৫ মি.
+                  </button>
+                )}
               </div>
             </section>
 
@@ -902,27 +1085,6 @@ export default function AdminPage() {
         onConfirm={() => {
           setShowResetOrderModal(false);
           resetOrder();
-        }}
-      />
-
-      <ConfirmResetModal
-        open={showResetWaterModal}
-        title="রিসেট নিশ্চিতকরণ"
-        subtitle="Reset Water Bottle Count"
-        description={
-          <>
-            আপনি কি নিশ্চিত যে বর্তমান পানির বোতল সংখ্যা{" "}
-            <strong className="text-white font-semibold">
-              {data?.waterBottleCount ?? 0} টি
-            </strong>{" "}
-            রিসেট করে <strong className="text-white">০ (শূন্য)</strong> করতে চান?
-          </>
-        }
-        saving={waterSaving}
-        onClose={() => setShowResetWaterModal(false)}
-        onConfirm={() => {
-          setShowResetWaterModal(false);
-          saveWaterBottleCount(0);
         }}
       />
     </div>

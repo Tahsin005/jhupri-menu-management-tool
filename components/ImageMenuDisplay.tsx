@@ -1,7 +1,9 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { MenuData } from "./menu-constants";
 import CornSpotlight from "./display/CornSpotlight";
+import CornSteamingBanner from "./display/CornSteamingBanner";
 import OrderDisplayCards from "./display/OrderDisplayCards";
 import PayFirstMarquee from "./display/PayFirstMarquee";
 import UnavailableItemOverlays from "./display/UnavailableItemOverlays";
@@ -20,6 +22,31 @@ export default function ImageMenuDisplay({ data }: Props) {
   const currentOrder = data.currentOrder ?? 1;
   const cornHighlightInterval = data.cornHighlightInterval ?? 30;
   const cornSpotlightPosition = data.cornSpotlightPosition ?? "right-column";
+  const cornSteamingUntil = data.cornSteamingUntil ?? null;
+  const [isSteamingTimerActive, setIsSteamingTimerActive] = useState(false);
+
+  useEffect(() => {
+    if (!cornSteamingUntil) {
+      const clearTimer = setTimeout(() => setIsSteamingTimerActive(false), 0);
+      return () => clearTimeout(clearTimer);
+    }
+    const delay = cornSteamingUntil - Date.now();
+    if (delay <= 0) {
+      const clearTimer = setTimeout(() => setIsSteamingTimerActive(false), 0);
+      return () => clearTimeout(clearTimer);
+    }
+    const startTimer = setTimeout(() => setIsSteamingTimerActive(true), 0);
+    const expireTimer = setTimeout(() => setIsSteamingTimerActive(false), delay + 50);
+    return () => {
+      clearTimeout(startTimer);
+      clearTimeout(expireTimer);
+    };
+  }, [cornSteamingUntil]);
+
+  const hasAvailableCorn = data.items
+    .filter((i) => i.category === "corn")
+    .some((i) => i.available);
+  const isCornSteaming = hasAvailableCorn && isSteamingTimerActive;
 
   return (
     <div className="w-full h-full flex items-center justify-center bg-[#0c0502] overflow-hidden select-none">
@@ -57,10 +84,16 @@ export default function ImageMenuDisplay({ data }: Props) {
 
           <UnavailableItemOverlays items={data.items} />
 
+          <CornSteamingBanner
+            items={data.items}
+            steamingUntil={cornSteamingUntil}
+          />
+
           <CornSpotlight
             items={data.items}
             intervalSeconds={cornHighlightInterval}
             position={cornSpotlightPosition}
+            paused={isCornSteaming}
           />
 
           {showPayFirst && <PayFirstMarquee />}

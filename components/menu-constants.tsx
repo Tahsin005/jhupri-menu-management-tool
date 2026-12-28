@@ -15,6 +15,8 @@ export interface MenuData {
   showPayFirst?: boolean;
   cornHighlightInterval?: number;
   cornSpotlightPosition?: CornSpotlightPosition;
+  cornSteamingUntil?: number | null;
+  cornSteamingMinutes?: number;
 }
 
 export const CATEGORY_LABELS: Record<MenuItem["category"], string> = {

@@ -32,6 +32,8 @@ export default function MenuDisplay() {
         showPayFirst?: boolean;
         cornHighlightInterval?: number;
         cornSpotlightPosition?: CornSpotlightPosition;
+        cornSteamingUntil?: number | null;
+        cornSteamingMinutes?: number;
       }) => {
         setData((prev) => {
           if (!prev) return prev;
@@ -44,6 +46,12 @@ export default function MenuDisplay() {
               payload.cornHighlightInterval ?? prev.cornHighlightInterval,
             cornSpotlightPosition:
               payload.cornSpotlightPosition ?? prev.cornSpotlightPosition,
+            cornSteamingUntil:
+              payload.cornSteamingUntil !== undefined
+                ? payload.cornSteamingUntil
+                : prev.cornSteamingUntil,
+            cornSteamingMinutes:
+              payload.cornSteamingMinutes ?? prev.cornSteamingMinutes,
           };
         });
       }

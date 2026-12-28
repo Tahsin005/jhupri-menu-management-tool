@@ -118,6 +118,24 @@ body, html {
   animation: corn-hero-float 4.5s ease-in-out infinite;
 }
 
+@keyframes corn-steam-wisp {
+  0% {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  35% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-9px);
+  }
+}
+
+.corn-steam-wisp {
+  animation: corn-steam-wisp 2.4s ease-in-out infinite;
+}
+
 .font-admin {
   font-family: 'Noto Sans Bengali', 'Anek Bangla', 'Inter', system-ui, -apple-system, sans-serif;
 }

@@ -9,7 +9,7 @@ interface SwitchToggleProps {
 }
 
 /**
- * Restrained accessible switch with a 44px touch target for TV visibility flags.
+ * Quiet, accessible switch with a 44px touch target and no outer box clutter.
  */
 export default function SwitchToggle({
   enabled,
@@ -27,29 +27,27 @@ export default function SwitchToggle({
       onClick={onToggle}
       disabled={saving}
       title={title}
-      className={`inline-flex items-center gap-2.5 min-h-[44px] px-3 py-2 rounded-xl border transition-all cursor-pointer active:scale-[0.98] disabled:opacity-50 shrink-0 ${
-        enabled
-          ? "bg-emerald-500/15 hover:bg-emerald-500/20 border-emerald-500/35"
-          : "bg-rose-500/10 hover:bg-rose-500/15 border-rose-500/25"
-      }`}
+      className="inline-flex items-center gap-2.5 min-h-[44px] px-1 rounded-xl transition-opacity cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/35"
     >
       {label && (
-        <span className="text-xs font-medium text-white/75">{label}</span>
+        <span className="text-xs font-medium text-white/55">{label}</span>
       )}
       <span
-        className={`text-xs font-semibold tabular-nums ${
-          enabled ? "text-emerald-300" : "text-rose-300"
+        className={`text-xs font-medium tabular-nums ${
+          enabled ? "text-emerald-300" : "text-white/45"
         }`}
       >
         {enabled ? "চালু" : "বন্ধ"}
       </span>
       <span
-        className={`w-9 h-5 rounded-full transition-colors relative inline-flex items-center p-0.5 ${
-          enabled ? "bg-emerald-500" : "bg-rose-500/40"
+        className={`w-10 h-6 rounded-full transition-colors duration-200 relative inline-flex items-center p-0.5 ${
+          enabled
+            ? "bg-emerald-500"
+            : "bg-white/[0.14] border border-white/[0.1]"
         }`}
       >
         <span
-          className={`w-4 h-4 rounded-full bg-white shadow-sm transition-transform ${
+          className={`w-5 h-5 rounded-full bg-white shadow-sm transition-transform duration-200 ${
             enabled ? "translate-x-4" : "translate-x-0"
           }`}
         />

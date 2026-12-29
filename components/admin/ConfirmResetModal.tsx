@@ -61,7 +61,7 @@ export default function ConfirmResetModal({
             type="button"
             onClick={onClose}
             aria-label="বন্ধ করুন"
-            className="text-white/40 hover:text-white transition-colors p-2 -mr-2 -mt-2 rounded-lg cursor-pointer"
+            className="text-white/40 hover:text-white transition-colors p-2.5 -mr-2.5 -mt-2.5 rounded-xl cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30"
           >
             <X className="w-4 h-4" />
           </button>
@@ -73,7 +73,7 @@ export default function ConfirmResetModal({
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[44px] px-4 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-white/80 hover:text-white text-sm font-medium transition-all cursor-pointer"
+            className="min-h-[44px] px-4 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] text-white/80 hover:text-white text-sm font-medium transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30"
           >
             বাতিল
           </button>
@@ -81,7 +81,7 @@ export default function ConfirmResetModal({
             type="button"
             onClick={onConfirm}
             disabled={saving}
-            className="min-h-[44px] px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 disabled:opacity-50 text-white text-sm font-semibold transition-all cursor-pointer flex items-center gap-1.5"
+            className="min-h-[44px] px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 disabled:opacity-50 text-white text-sm font-semibold transition-all cursor-pointer flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/60"
           >
             {saving ? (
               <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />

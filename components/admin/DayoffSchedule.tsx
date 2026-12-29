@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { CalendarDays, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import {
   DAYOFF_ROSTERS,
   findOffStaffByDate,
@@ -169,25 +169,20 @@ export default function DayoffSchedule() {
   const activeShortMonth = SHORT_MONTHS[activeRoster.monthIndex];
 
   return (
-    <section className="bg-[#160b05] border border-white/[0.08] rounded-2xl p-4 sm:p-5 flex flex-col gap-4">
+    <section className="bg-[#160b05] border border-white/[0.08] rounded-2xl p-5 flex flex-col gap-5">
       <div className="flex items-start sm:items-center justify-between gap-3 flex-wrap">
-        <div className="flex items-start gap-2.5 min-w-0">
-          <span className="mt-0.5 p-2 rounded-xl bg-amber-500/15 border border-amber-400/25 text-amber-300 shrink-0">
-            <CalendarDays className="w-4 h-4" aria-hidden="true" />
-          </span>
-          <div className="min-w-0">
-            <h2 className="text-base font-semibold text-white tracking-tight">
-              অফ ডে ক্যালেন্ডার · {activeRoster.label}
-            </h2>
-            <p className="text-xs text-white/50 mt-0.5">
-              {todayOffEmployee
-                ? `আজ অফ: ${todayOffEmployee.shortName} (${todayOffEmployee.designation})`
-                : "কারও নামে ট্যাপ করে তার অফ ডে দেখুন"}
-            </p>
-          </div>
+        <div className="min-w-0">
+          <h2 className="text-[17px] font-semibold text-white tracking-tight">
+            অফ ডে ক্যালেন্ডার · {activeRoster.label}
+          </h2>
+          <p className="text-sm text-white/50 mt-0.5">
+            {todayOffEmployee
+              ? `আজ অফ: ${todayOffEmployee.shortName} (${todayOffEmployee.designation})`
+              : "কারও নামে ট্যাপ করে তার অফ ডে দেখুন"}
+          </p>
         </div>
 
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex items-center gap-2 shrink-0">
           <div className="flex items-center bg-white/[0.04] border border-white/[0.08] rounded-xl p-0.5">
             <button
               type="button"
@@ -197,7 +192,7 @@ export default function DayoffSchedule() {
                 setActiveMonthKey(DAYOFF_ROSTERS[activeRosterIndex - 1].key)
               }
               aria-label="আগের মাস"
-              className="w-8 h-8 rounded-lg flex items-center justify-center text-white/70 hover:text-white hover:bg-white/[0.08] disabled:opacity-25 disabled:pointer-events-none transition-colors cursor-pointer"
+              className="w-10 h-10 rounded-lg flex items-center justify-center text-white/70 hover:text-white hover:bg-white/[0.08] disabled:opacity-25 disabled:pointer-events-none transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30"
             >
               <ChevronLeft className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -206,7 +201,7 @@ export default function DayoffSchedule() {
               value={activeRoster.key}
               onChange={(e) => setActiveMonthKey(e.target.value)}
               aria-label="মাস নির্বাচন করুন"
-              className="h-8 bg-transparent px-2 text-xs sm:text-sm font-semibold text-white focus:outline-none cursor-pointer"
+              className="h-10 bg-transparent px-2 text-sm font-semibold text-white focus:outline-none cursor-pointer"
             >
               {DAYOFF_ROSTERS.map((roster) => (
                 <option
@@ -227,7 +222,7 @@ export default function DayoffSchedule() {
                 setActiveMonthKey(DAYOFF_ROSTERS[activeRosterIndex + 1].key)
               }
               aria-label="পরের মাস"
-              className="w-8 h-8 rounded-lg flex items-center justify-center text-white/70 hover:text-white hover:bg-white/[0.08] disabled:opacity-25 disabled:pointer-events-none transition-colors cursor-pointer"
+              className="w-10 h-10 rounded-lg flex items-center justify-center text-white/70 hover:text-white hover:bg-white/[0.08] disabled:opacity-25 disabled:pointer-events-none transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30"
             >
               <ChevronRight className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -237,7 +232,7 @@ export default function DayoffSchedule() {
             <button
               type="button"
               onClick={() => setSelectedSl(null)}
-              className="h-9 px-2.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.1] text-xs font-medium text-white/75 flex items-center gap-1 transition-colors cursor-pointer shrink-0"
+              className="min-h-[44px] px-3 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] text-xs font-medium text-white/75 flex items-center gap-1 transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30"
             >
               <X className="w-3.5 h-3.5" aria-hidden="true" />
               <span>সবাই</span>
@@ -247,7 +242,7 @@ export default function DayoffSchedule() {
       </div>
 
 
-      <div className="flex flex-wrap gap-1.5 sm:gap-2">
+      <div className="flex flex-wrap gap-2">
         {STAFF_DIRECTORY.map((emp) => {
           const isSelected = selectedSl === emp.sl;
           const isDimmed = selectedSl !== null && !isSelected;
@@ -258,17 +253,17 @@ export default function DayoffSchedule() {
               onClick={() => toggleStaff(emp.sl)}
               aria-pressed={isSelected}
               title={`${emp.name} (${emp.designation})`}
-              className={`min-h-[36px] sm:min-h-[40px] px-2.5 sm:px-3 py-1 rounded-xl border text-left transition-all cursor-pointer active:scale-[0.97] flex items-center gap-1.5 sm:gap-2 ${isSelected ? emp.styles.chipActive : emp.styles.chip
+              className={`min-h-[44px] px-3 py-1.5 rounded-xl border text-left transition-all cursor-pointer active:scale-[0.97] flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30 ${isSelected ? emp.styles.chipActive : emp.styles.chip
                 } ${isDimmed ? "opacity-40 hover:opacity-80" : ""}`}
             >
               <span
-                className={`w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full shrink-0 ${emp.styles.dot}`}
+                className={`w-2.5 h-2.5 rounded-full shrink-0 ${emp.styles.dot}`}
                 aria-hidden="true"
               />
-              <span className="text-xs sm:text-sm font-semibold whitespace-nowrap">
+              <span className="text-sm font-semibold whitespace-nowrap">
                 {emp.shortName}
               </span>
-              <span className="hidden sm:inline text-[11px] opacity-55 whitespace-nowrap">
+              <span className="hidden sm:inline text-xs opacity-50 whitespace-nowrap">
                 {emp.designation}
               </span>
             </button>
@@ -279,10 +274,10 @@ export default function DayoffSchedule() {
 
       {selectedEmployee && (
         <div
-          className={`rounded-xl border px-3.5 py-3 flex flex-col gap-2 ${selectedEmployee.styles.summaryCard}`}
+          className={`rounded-xl border px-4 py-3 flex flex-col gap-2.5 ${selectedEmployee.styles.summaryCard}`}
         >
           <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2 min-w-0">
+            <div className="flex items-center gap-2.5 min-w-0">
               <span
                 className={`w-2.5 h-2.5 rounded-full shrink-0 ${selectedEmployee.styles.dot}`}
                 aria-hidden="true"
@@ -291,23 +286,23 @@ export default function DayoffSchedule() {
                 <div className="text-sm font-semibold text-white truncate">
                   {selectedEmployee.name}
                 </div>
-                <div className="text-[11px] text-white/55">
+                <div className="text-xs text-white/55">
                   {selectedEmployee.designation} · {activeRoster.fullLabel}
                 </div>
               </div>
             </div>
-            <span className="text-[11px] font-medium text-white/65 px-2 py-0.5 rounded-md bg-white/[0.06] border border-white/[0.08] shrink-0">
-              {selectedOffDates.length} Days
+            <span className="text-xs font-medium text-white/65 px-2.5 py-0.5 rounded-md bg-white/[0.06] border border-white/[0.08] shrink-0">
+              {selectedOffDates.length} দিন
             </span>
           </div>
 
-          <div className="flex items-center gap-1.5 flex-wrap pt-2 border-t border-white/[0.06]">
+          <div className="flex items-center gap-1.5 flex-wrap pt-2.5 border-t border-white/[0.06]">
             {selectedOffDates.map((iso) => {
               const info = dayByIso.get(iso);
               return (
                 <span
                   key={iso}
-                  className={`px-2 py-0.5 rounded-md border text-[11px] font-medium tabular-nums ${selectedEmployee.styles.summaryChip}`}
+                  className={`px-2.5 py-0.5 rounded-md border text-xs font-medium tabular-nums ${selectedEmployee.styles.summaryChip}`}
                 >
                   {info?.day} {activeShortMonth} · {info?.weekday}
                 </span>
@@ -318,14 +313,14 @@ export default function DayoffSchedule() {
       )}
 
 
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-col gap-1.5">
         <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
           {WEEKDAYS.map((day) => (
             <div
               key={day}
-              className="text-center text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-white/40 py-1"
+              className="text-center text-xs font-medium uppercase tracking-wider text-white/40 py-1"
             >
-              {day}
+              {day.slice(0, 3)}
             </div>
           ))}
         </div>
@@ -361,20 +356,20 @@ export default function DayoffSchedule() {
                     ? `${cell.day} ${activeShortMonth} (${cell.weekday}) — ${primaryEmp.name} (${primaryEmp.designation})`
                     : `${cell.day} ${activeShortMonth} (${cell.weekday})`
                 }
-                className={`relative h-[52px] sm:h-[70px] rounded-xl border p-1 sm:p-2 flex flex-col items-center justify-center sm:items-stretch sm:justify-between gap-1 transition-all ${isHighlighted && matchedEmp
+                className={`relative h-[52px] sm:h-[70px] rounded-xl border p-1 sm:p-2 flex flex-col items-center justify-center sm:items-stretch sm:justify-between gap-1 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 ${isHighlighted && matchedEmp
                     ? matchedEmp.styles.cellSelected
                     : isToday
-                      ? "bg-amber-400/15 border-amber-400/80 shadow-[0_0_14px_rgba(251,191,36,0.2)]"
+                      ? "bg-white/[0.09] border-white/60"
                       : primaryEmp
-                        ? "bg-white/[0.03] border-white/[0.08] hover:bg-white/[0.06]"
-                        : "bg-white/[0.01] border-white/[0.03]"
+                        ? "bg-white/[0.025] border-white/[0.07] hover:bg-white/[0.06]"
+                        : "bg-transparent border-white/[0.03]"
                   } ${isDimmed && !isToday
                     ? "opacity-25 hover:opacity-55"
                     : isDimmed && isToday
                       ? "opacity-80 hover:opacity-100"
                       : ""
-                  } ${isToday
-                    ? "ring-2 ring-amber-400 ring-offset-1 ring-offset-[#160b05]"
+                  } ${isToday && !isHighlighted
+                    ? "ring-1 ring-white/55 ring-offset-1 ring-offset-[#160b05]"
                     : ""
                   } ${isClickable ? "cursor-pointer active:scale-[0.95]" : "cursor-default"
                   }`}
@@ -384,7 +379,7 @@ export default function DayoffSchedule() {
                     className={`inline-flex items-center justify-center tabular-nums leading-none ${isHighlighted && matchedEmp
                         ? `${matchedEmp.styles.daySelected} text-sm font-black`
                         : isToday
-                          ? "px-1.5 py-0.5 rounded-md bg-amber-400 text-[#1a0702] text-[11px] sm:text-xs font-black"
+                          ? "px-1.5 py-0.5 rounded-md bg-white text-[#160b05] text-xs font-bold"
                           : primaryEmp
                             ? "text-white/90 text-xs sm:text-sm font-semibold"
                             : "text-white/30 text-xs sm:text-sm font-medium"
@@ -393,7 +388,12 @@ export default function DayoffSchedule() {
                     {cell.day}
                   </span>
                   {isToday && (
-                    <span className="hidden sm:inline text-[9px] font-bold text-amber-300 leading-none">
+                    <span
+                      className={`hidden sm:inline text-xs font-medium leading-none ${isHighlighted && matchedEmp
+                          ? matchedEmp.styles.offLabel
+                          : "text-white/75"
+                        }`}
+                    >
                       আজ
                     </span>
                   )}
@@ -404,7 +404,7 @@ export default function DayoffSchedule() {
                   <div className="sm:hidden flex items-center justify-center">
                     {isHighlighted && matchedEmp ? (
                       <span
-                        className={`text-[9px] font-black tracking-wider uppercase leading-none ${matchedEmp.styles.offLabel}`}
+                        className={`text-[10px] font-black tracking-wide uppercase leading-none ${matchedEmp.styles.offLabel}`}
                       >
                         OFF
                       </span>
@@ -429,7 +429,7 @@ export default function DayoffSchedule() {
                       return (
                         <span
                           key={emp.sl}
-                          className={`w-full rounded-md border px-1 py-0.5 text-[11px] leading-tight text-center ${active ? emp.styles.badgeActive : emp.styles.badge
+                          className={`w-full rounded-md border px-1 py-0.5 text-xs leading-tight text-center ${active ? emp.styles.badgeActive : emp.styles.badge
                             }`}
                         >
                           {emp.shortName}
@@ -445,10 +445,10 @@ export default function DayoffSchedule() {
       </div>
 
 
-      <div className="flex flex-col gap-2 pt-3 border-t border-white/[0.06]">
+      <div className="flex flex-col gap-2.5 pt-3 border-t border-white/[0.06]">
         {tomorrowIso && (
-          <div className="flex items-center justify-between gap-2.5 flex-wrap rounded-xl bg-white/[0.03] border border-white/[0.08] px-3 py-2.5">
-            <div className="flex items-center gap-2 min-w-0">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-3 rounded-xl bg-white/[0.025] border border-white/[0.07] px-3.5 py-2.5">
+            <div className="flex items-center gap-2 flex-wrap min-w-0">
               <span
                 className={`w-2 h-2 rounded-full shrink-0 ${tomorrowOffEmployee
                     ? tomorrowOffEmployee.styles.dot
@@ -456,7 +456,7 @@ export default function DayoffSchedule() {
                   }`}
                 aria-hidden="true"
               />
-              <span className="text-xs text-white/55 shrink-0">
+              <span className="text-xs text-white/50 shrink-0">
                 আগামীকাল অফ:
               </span>
               {tomorrowOffEmployee ? (
@@ -465,26 +465,26 @@ export default function DayoffSchedule() {
                   onClick={() =>
                     jumpToDateRoster(tomorrowIso, tomorrowOffEmployee.sl)
                   }
-                  className="text-xs sm:text-sm font-semibold text-white hover:text-amber-200 transition-colors cursor-pointer text-left truncate"
+                  className="text-sm font-semibold text-white hover:text-white/80 transition-colors cursor-pointer text-left"
                 >
                   {tomorrowOffEmployee.name}
-                  <span className="text-white/45 font-normal ml-1">
-                    ({tomorrowOffEmployee.designation})
+                  <span className="text-white/45 font-normal ml-1.5 text-xs">
+                    {tomorrowOffEmployee.designation}
                   </span>
                 </button>
               ) : (
-                <span className="text-xs sm:text-sm font-medium text-white/65">
+                <span className="text-sm font-medium text-white/65">
                   কারও অফ ডে নেই
                 </span>
               )}
             </div>
-            <span className="text-[11px] text-white/45 tabular-nums shrink-0">
+            <span className="text-xs text-white/45 tabular-nums shrink-0">
               {formatReadableDate(tomorrowIso)}
             </span>
           </div>
         )}
 
-        <p className="text-[11px] text-white/40">
+        <p className="text-xs text-white/40">
           <span className="font-semibold text-white/60">NOTE:</span> Management
           can change or dismiss any offday.
         </p>

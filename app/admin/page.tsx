@@ -65,7 +65,16 @@ const CORN_POSITION_OPTIONS: {
 
 const CATEGORIES = ["fuchka", "chatpati", "corn"] as const;
 
+type AdminTab = "counter" | "tv" | "dayoff";
+
+const ADMIN_TABS: { id: AdminTab; label: string }[] = [
+  { id: "counter", label: "কাউন্টার" },
+  { id: "tv", label: "টিভি" },
+  { id: "dayoff", label: "অফ ডে" },
+];
+
 export default function AdminPage() {
+  const [activeTab, setActiveTab] = useState<AdminTab>("counter");
   const [data, setData] = useState<MenuData | null>(null);
   const [orderInput, setOrderInput] = useState("");
   const [saving, setSaving] = useState<string | null>(null);
@@ -532,15 +541,15 @@ export default function AdminPage() {
       )}
 
       <div className="max-w-3xl mx-auto">
-        <header className="flex items-center justify-between gap-3 pb-5 mb-6 border-b border-white/[0.08]">
-          <div className="flex items-center gap-3.5 min-w-0">
+        <header className="flex items-center justify-between gap-3 pb-4 mb-4 border-b border-white/[0.08]">
+          <div className="flex items-center gap-3 min-w-0">
             <Image
               src="/logo.svg"
               alt="Jhupri"
-              width={44}
-              height={44}
+              width={40}
+              height={40}
               priority
-              className="rounded-full border border-white/15 shrink-0"
+              className="rounded-full border border-white/10 shrink-0"
             />
             <div className="min-w-0">
               <h1 className="text-xl font-bold tracking-tight text-white truncate">
@@ -553,8 +562,9 @@ export default function AdminPage() {
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="min-h-[44px] text-sm font-medium text-white/70 hover:text-white bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] rounded-xl px-3.5 transition-colors flex items-center gap-1.5 cursor-pointer"
+              className="min-h-[44px] min-w-[44px] text-sm font-medium text-white/65 hover:text-white bg-white/[0.03] hover:bg-white/[0.07] border border-white/[0.08] rounded-xl px-3 transition-colors flex items-center justify-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30"
               title="পেজ রিফ্রেশ করুন"
+              aria-label="পেজ রিফ্রেশ করুন"
             >
               <RefreshCw className="w-4 h-4" />
               <span className="hidden sm:inline">রিফ্রেশ</span>
@@ -563,7 +573,7 @@ export default function AdminPage() {
               href="/"
               target="_blank"
               rel="noopener noreferrer"
-              className="min-h-[44px] text-sm font-medium text-white/70 hover:text-white bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] rounded-xl px-3.5 transition-colors flex items-center gap-1.5"
+              className="min-h-[44px] text-sm font-medium text-white/65 hover:text-white bg-white/[0.03] hover:bg-white/[0.07] border border-white/[0.08] rounded-xl px-3.5 transition-colors flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30"
             >
               <ExternalLink className="w-4 h-4" />
               <span className="hidden sm:inline">টিভি ডিসপ্লে</span>
@@ -572,32 +582,68 @@ export default function AdminPage() {
           </div>
         </header>
 
-        {!data ? (
+        <nav
+          aria-label="অ্যাডমিন বিভাগ"
+          className="grid grid-cols-3 gap-1 bg-[#160b05] border border-white/[0.08] rounded-2xl p-1 mb-5"
+        >
+          {ADMIN_TABS.map((tab) => {
+            const active = activeTab === tab.id;
+            const showSteamingDot =
+              tab.id === "counter" && isCornSteaming && !active;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                aria-current={active ? "page" : undefined}
+                className={`min-h-[44px] rounded-xl text-sm font-semibold transition-all cursor-pointer flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30 ${
+                  active
+                    ? "bg-white/[0.1] text-white border border-white/[0.14]"
+                    : "text-white/50 hover:text-white/80 border border-transparent"
+                }`}
+              >
+                <span>{tab.label}</span>
+                {showSteamingDot && (
+                  <span
+                    className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"
+                    aria-label="কর্ন স্টিম চলছে"
+                  />
+                )}
+              </button>
+            );
+          })}
+        </nav>
+
+        {activeTab === "dayoff" ? (
+          <div key="tab-dayoff" className="admin-tab-panel">
+            <DayoffSchedule />
+          </div>
+        ) : !data ? (
           <div className="flex flex-col gap-5 animate-pulse" aria-label="লোড হচ্ছে">
             <div className="bg-[#160b05] border border-white/[0.06] rounded-2xl p-5 h-36" />
             <div className="bg-[#160b05] border border-white/[0.06] rounded-2xl p-5 h-80" />
             <div className="bg-[#160b05] border border-white/[0.06] rounded-2xl p-5 h-24" />
           </div>
-        ) : (
-          <div className="flex flex-col gap-5">
+        ) : activeTab === "counter" ? (
+          <div key="tab-counter" className="flex flex-col gap-5 admin-tab-panel">
             <section
               className={`bg-[#160b05] rounded-2xl p-5 border transition-all duration-300 ${
                 orderFlash
-                  ? "border-[#fed329]/70 ring-2 ring-[#fed329]/30 shadow-lg shadow-[#fed329]/10"
+                  ? "border-[#fed329]/70 ring-2 ring-[#fed329]/25"
                   : "border-white/[0.08]"
               }`}
             >
               <div className="flex items-center justify-between gap-3 flex-wrap pb-4 border-b border-white/[0.06]">
                 <div>
-                  <h2 className="text-base font-semibold text-white tracking-tight">
+                  <h2 className="text-[17px] font-semibold text-white tracking-tight">
                     অর্ডার নম্বর
                   </h2>
-                  <p className="text-sm text-white/50 mt-0.5 tabular-nums">
+                  <p className="text-xs text-white/50 mt-0.5 tabular-nums">
                     পরবর্তী অর্ডার: {(data.currentOrder ?? 1) + 1}
                   </p>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-3">
                   <SwitchToggle
                     enabled={data.showOrders !== false}
                     saving={showOrdersSaving}
@@ -620,7 +666,7 @@ export default function AdminPage() {
                     type="button"
                     onClick={() => setShowResetOrderModal(true)}
                     disabled={anyOrderBusy || data.currentOrder <= 1}
-                    className="min-h-[44px] flex items-center gap-1.5 px-3 rounded-xl text-white/45 hover:text-rose-400 hover:bg-rose-500/10 disabled:opacity-25 disabled:pointer-events-none transition-colors text-xs font-medium cursor-pointer"
+                    className="min-h-[44px] flex items-center gap-1.5 px-3 rounded-xl text-white/45 hover:text-rose-300 hover:bg-rose-500/10 disabled:opacity-25 disabled:pointer-events-none transition-colors text-xs font-medium cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30"
                     title="অর্ডার নম্বর রিসেট করুন"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
@@ -652,7 +698,7 @@ export default function AdminPage() {
                       type="button"
                       onClick={saveNextOrder}
                       disabled={anyOrderBusy}
-                      className="min-h-[44px] flex-1 sm:flex-initial flex items-center justify-center gap-2 bg-[#fed329] hover:bg-[#ffe055] active:scale-[0.98] disabled:opacity-50 text-[#1a0702] font-bold px-5 py-2.5 rounded-xl transition-all text-base cursor-pointer shadow-lg shadow-[#fed329]/10"
+                      className="min-h-[44px] flex-1 sm:flex-initial flex items-center justify-center gap-2 bg-[#fed329] hover:bg-[#ffe055] active:scale-[0.98] disabled:opacity-50 text-[#1a0702] font-bold px-5 py-2.5 rounded-xl transition-all text-base cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#fed329]/70"
                       title="পরবর্তী অর্ডার নম্বরে যান (+১)"
                     >
                       {nextOrderSaving ? (
@@ -667,7 +713,7 @@ export default function AdminPage() {
                       type="button"
                       onClick={savePrevOrder}
                       disabled={anyOrderBusy || data.currentOrder <= 1}
-                      className="min-h-[44px] flex items-center justify-center gap-1.5 bg-white/[0.05] hover:bg-white/[0.1] active:scale-[0.98] disabled:opacity-25 disabled:pointer-events-none text-white/85 font-medium px-3.5 rounded-xl border border-white/[0.08] transition-all text-base leading-normal cursor-pointer"
+                      className="min-h-[44px] flex items-center justify-center gap-1.5 bg-white/[0.04] hover:bg-white/[0.08] active:scale-[0.98] disabled:opacity-25 disabled:pointer-events-none text-white/85 font-medium px-3.5 rounded-xl border border-white/[0.08] transition-all text-sm cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30"
                       title="আগের অর্ডার নম্বরে যান (-১)"
                     >
                       {prevOrderSaving ? (
@@ -692,12 +738,12 @@ export default function AdminPage() {
                       onChange={(e) => setOrderInput(e.target.value)}
                       disabled={anyOrderBusy}
                       aria-label="সরাসরি অর্ডার নম্বর"
-                      className="min-h-[44px] w-20 bg-white/[0.05] border border-white/[0.1] rounded-xl px-2.5 text-sm font-semibold text-white text-center focus:outline-none focus:border-[#fed329]/60 tabular-nums disabled:opacity-50"
+                      className="no-spinner min-h-[44px] w-20 bg-white/[0.04] border border-white/[0.1] rounded-xl px-2.5 text-sm font-semibold text-white text-center focus:outline-none focus:border-white/35 tabular-nums disabled:opacity-50"
                     />
                     <button
                       type="submit"
                       disabled={anyOrderBusy}
-                      className="min-h-[44px] bg-white/[0.05] hover:bg-white/[0.1] text-white/85 border border-white/[0.08] active:scale-[0.98] disabled:opacity-50 font-medium px-3.5 rounded-xl transition-all text-sm cursor-pointer flex items-center gap-1.5"
+                      className="min-h-[44px] bg-white/[0.04] hover:bg-white/[0.08] text-white/80 border border-white/[0.08] active:scale-[0.98] disabled:opacity-50 font-medium px-3.5 rounded-xl transition-all text-sm cursor-pointer flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30"
                     >
                       {orderSaving && (
                         <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
@@ -715,8 +761,8 @@ export default function AdminPage() {
                 const availableCount = items.filter((i) => i.available).length;
                 return (
                   <div key={cat} className="p-5">
-                    <div className="flex items-center justify-between gap-2 mb-3.5">
-                      <h2 className="text-base font-semibold text-white tracking-tight">
+                    <div className="flex items-center justify-between gap-2 mb-3">
+                      <h2 className="text-[17px] font-semibold text-white tracking-tight">
                         {CATEGORY_LABELS[cat]}
                       </h2>
                       <span className="text-xs font-medium text-white/45 tabular-nums">
@@ -724,7 +770,7 @@ export default function AdminPage() {
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4">
+                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
                       {items.map((item) => {
                         const isBusy = saving === item._id;
                         return (
@@ -733,34 +779,36 @@ export default function AdminPage() {
                             type="button"
                             onClick={() => toggleItem(item)}
                             disabled={isBusy}
-                            className={`group flex flex-col justify-between text-left rounded-xl p-3.5 min-h-[100px] border transition-all duration-150 active:scale-[0.98] ${
+                            aria-pressed={item.available}
+                            className={`flex flex-col justify-between text-left rounded-xl p-3.5 min-h-[78px] border border-l-[3px] transition-all duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/35 ${
                               item.available
-                                ? "bg-emerald-950/30 hover:bg-emerald-950/45 border-emerald-500/35"
-                                : "bg-rose-950/25 hover:bg-rose-950/35 border-rose-500/30"
-                            } ${isBusy ? "opacity-50 cursor-wait" : "cursor-pointer"}`}
+                                ? "bg-white/[0.045] hover:bg-white/[0.075] border-white/[0.11] border-l-emerald-400/80"
+                                : "bg-rose-950/35 hover:bg-rose-950/45 border-dashed [border-left-style:solid] border-rose-400/45 border-l-rose-500"
+                            } ${isBusy ? "opacity-40 cursor-wait" : "cursor-pointer"}`}
                           >
-                            <div className="flex items-center justify-between gap-2 w-full mb-2.5">
+                            <div className="flex items-center justify-between gap-2 w-full mb-2">
                               <span
-                                className={`inline-flex items-center gap-1.5 text-xs font-semibold px-2 py-0.5 rounded-full ${
+                                className={`inline-flex items-center gap-1.5 text-xs leading-none ${
                                   item.available
-                                    ? "bg-emerald-500/20 text-emerald-300"
-                                    : "bg-rose-500/20 text-rose-300"
+                                    ? "font-semibold text-emerald-300"
+                                    : "font-bold text-rose-200 bg-rose-500/20 px-2 py-1 rounded-md"
                                 }`}
                               >
                                 <span
-                                  className={`w-1.5 h-1.5 rounded-full ${
+                                  className={`w-2 h-2 rounded-full transition-colors ${
                                     item.available
                                       ? "bg-emerald-400"
                                       : "bg-rose-400"
                                   }`}
+                                  aria-hidden="true"
                                 />
                                 {isBusy ? "…" : item.available ? "চালু" : "বন্ধ"}
                               </span>
 
                               <span
-                                className={`text-sm font-bold tabular-nums ${
+                                className={`text-xs font-semibold tabular-nums ${
                                   item.available
-                                    ? "text-[#fed329]"
+                                    ? "text-white/85"
                                     : "text-white/35 line-through"
                                 }`}
                               >
@@ -770,15 +818,19 @@ export default function AdminPage() {
 
                             <div>
                               <div
-                                className={`text-base font-semibold leading-snug ${
-                                  item.available ? "text-white" : "text-white/55"
+                                className={`text-sm font-semibold leading-snug ${
+                                  item.available
+                                    ? "text-white"
+                                    : "text-white/45 line-through"
                                 }`}
                               >
                                 {ITEM_BN[item.name] ?? item.name}
                               </div>
                               <div
                                 className={`text-xs truncate mt-0.5 ${
-                                  item.available ? "text-white/55" : "text-white/35"
+                                  item.available
+                                    ? "text-white/45"
+                                    : "text-white/30"
                                 }`}
                               >
                                 {item.name}
@@ -795,18 +847,18 @@ export default function AdminPage() {
 
             <section
               className={`bg-[#160b05] border rounded-2xl p-5 flex flex-col gap-4 transition-colors ${
-                isCornSteaming ? "border-amber-400/45" : "border-white/[0.08]"
+                isCornSteaming ? "border-emerald-400/35" : "border-white/[0.08]"
               }`}
             >
               <div className="flex items-center justify-between gap-3 flex-wrap">
                 <div>
                   <div className="flex items-center gap-2.5 flex-wrap">
-                    <h2 className="text-base font-semibold text-white tracking-tight">
+                    <h2 className="text-[17px] font-semibold text-white tracking-tight">
                       কর্ন স্টিমিং টাইমার
                     </h2>
                     {isCornSteaming && (
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-200 text-xs font-bold tabular-nums">
-                        <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-emerald-500/15 border border-emerald-400/30 text-emerald-200 text-xs font-bold tabular-nums">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                         {`${String(
                           Math.floor(Math.ceil(cornSteamingRemainingMs / 1000) / 60)
                         ).padStart(2, "0")}:${String(
@@ -819,7 +871,7 @@ export default function AdminPage() {
                     {!hasAvailableCorn
                       ? "সব কর্ন আইটেম বন্ধ আছে • স্টিমিং চালু করতে অন্তত একটি কর্ন চালু করুন"
                       : isCornSteaming
-                        ? "টিভিতে স্টিমিং নোটিশ চলছে • টাইমার শেষ হলে স্বয়ংক্রিয়ভাবে বন্ধ হবে"
+                        ? "টিভিতে স্টিমিং নোটিশ চলছে • শেষ হলে স্বয়ংক্রিয়ভাবে বন্ধ হবে"
                         : `চালু করলে ${data.cornSteamingMinutes ?? 20} মিনিটের কাউন্টডাউন শুরু হবে`}
                   </p>
                 </div>
@@ -849,10 +901,10 @@ export default function AdminPage() {
                         type="button"
                         disabled={cornSteamingSaving}
                         onClick={() => saveCornSteamingMinutes(preset.value)}
-                        className={`min-h-[44px] px-3.5 rounded-xl text-sm font-medium border transition-all cursor-pointer active:scale-[0.98] disabled:opacity-50 ${
+                        className={`min-h-[44px] px-3.5 rounded-xl text-sm font-medium border transition-all cursor-pointer active:scale-[0.98] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30 ${
                           active
-                            ? "bg-amber-500/20 text-amber-200 border-amber-400/50 font-semibold"
-                            : "bg-white/[0.04] hover:bg-white/[0.08] text-white/60 border-white/[0.08]"
+                            ? "bg-white/[0.12] text-white border-white/[0.28] font-semibold"
+                            : "bg-white/[0.03] hover:bg-white/[0.07] text-white/60 border-white/[0.07]"
                         }`}
                       >
                         {preset.label}
@@ -881,13 +933,13 @@ export default function AdminPage() {
                     onChange={(e) => setCornSteamingMinutesInput(e.target.value)}
                     disabled={cornSteamingSaving}
                     aria-label="কর্ন স্টিমিং সময় (মিনিট)"
-                    className="min-h-[44px] w-20 bg-white/[0.05] border border-white/[0.1] rounded-xl px-2.5 text-sm font-semibold text-white text-center focus:outline-none focus:border-white/30 tabular-nums disabled:opacity-50"
+                    className="no-spinner min-h-[44px] w-16 bg-white/[0.04] border border-white/[0.1] rounded-xl px-2 text-sm font-semibold text-white text-center focus:outline-none focus:border-white/35 tabular-nums disabled:opacity-50"
                   />
                   <span className="text-xs text-white/45">মিনিট</span>
                   <button
                     type="submit"
                     disabled={cornSteamingSaving}
-                    className="min-h-[44px] bg-white/[0.05] hover:bg-white/[0.1] text-white/85 border border-white/[0.08] active:scale-[0.98] disabled:opacity-50 font-medium px-3.5 rounded-xl transition-all text-sm shrink-0 cursor-pointer flex items-center gap-1.5"
+                    className="min-h-[44px] bg-white/[0.04] hover:bg-white/[0.08] text-white/80 border border-white/[0.08] active:scale-[0.98] disabled:opacity-50 font-medium px-3.5 rounded-xl transition-all text-sm shrink-0 cursor-pointer flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30"
                   >
                     {cornSteamingSaving && (
                       <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
@@ -901,49 +953,49 @@ export default function AdminPage() {
                     type="button"
                     disabled={cornSteamingSaving}
                     onClick={() => extendCornSteaming(5)}
-                    className="min-h-[44px] bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-400/35 active:scale-[0.98] disabled:opacity-50 font-medium px-3.5 rounded-xl transition-all text-sm shrink-0 cursor-pointer"
+                    className="min-h-[44px] bg-white/[0.08] hover:bg-white/[0.14] text-white border border-white/[0.16] active:scale-[0.98] disabled:opacity-50 font-medium px-3.5 rounded-xl transition-all text-sm shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30"
                   >
                     +৫ মি.
                   </button>
                 )}
               </div>
             </section>
-
-            <section className="bg-[#160b05] border border-white/[0.08] rounded-2xl divide-y divide-white/[0.06]">
-              <div className="p-5 flex items-center justify-between gap-3 flex-wrap">
-                <div>
-                  <h2 className="text-base font-semibold text-white tracking-tight">
-                    আগে পেমেন্ট নোটিশ
-                  </h2>
-                  <p className="text-sm text-white/50 mt-0.5">
-                    টিভি স্ক্রিনের নিচে স্ক্রলিং মার্কি ব্যানার
-                  </p>
-                </div>
-
-                <SwitchToggle
-                  enabled={data.showPayFirst !== false}
-                  saving={showPayFirstSaving}
-                  onToggle={() =>
-                    toggleDisplayFlag(
-                      "showPayFirst",
-                      setShowPayFirstSaving,
-                      "টিভি স্ক্রিনে Pay First মার্কি চালু করা হয়েছে",
-                      "টিভি স্ক্রিনে Pay First মার্কি বন্ধ করা হয়েছে"
-                    )
-                  }
-                  title={
-                    data.showPayFirst !== false
-                      ? "টিভিতে Pay First মার্কি বন্ধ করুন"
-                      : "টিভিতে Pay First মার্কি চালু করুন"
-                  }
-                />
+          </div>
+        ) : (
+          <div key="tab-tv" className="flex flex-col gap-5 admin-tab-panel">
+            <section className="bg-[#160b05] border border-white/[0.08] rounded-2xl p-5 flex items-center justify-between gap-3 flex-wrap">
+              <div>
+                <h2 className="text-[17px] font-semibold text-white tracking-tight">
+                  আগে পেমেন্ট নোটিশ
+                </h2>
+                <p className="text-sm text-white/50 mt-0.5">
+                  টিভি স্ক্রিনের নিচে স্ক্রলিং মার্কি ব্যানার
+                </p>
               </div>
+
+              <SwitchToggle
+                enabled={data.showPayFirst !== false}
+                saving={showPayFirstSaving}
+                onToggle={() =>
+                  toggleDisplayFlag(
+                    "showPayFirst",
+                    setShowPayFirstSaving,
+                    "টিভি স্ক্রিনে Pay First মার্কি চালু করা হয়েছে",
+                    "টিভি স্ক্রিনে Pay First মার্কি বন্ধ করা হয়েছে"
+                  )
+                }
+                title={
+                  data.showPayFirst !== false
+                    ? "টিভিতে Pay First মার্কি বন্ধ করুন"
+                    : "টিভিতে Pay First মার্কি চালু করুন"
+                }
+              />
             </section>
 
-            <section className="bg-[#160b05] border border-white/[0.08] rounded-2xl p-5 flex flex-col gap-4">
+            <section className="bg-[#160b05] border border-white/[0.08] rounded-2xl p-5 flex flex-col gap-5">
               <div className="flex items-center justify-between gap-3 flex-wrap">
                 <div>
-                  <h2 className="text-base font-semibold text-white tracking-tight">
+                  <h2 className="text-[17px] font-semibold text-white tracking-tight">
                     কর্ন স্পটলাইট
                   </h2>
                   <p className="text-sm text-white/50 mt-0.5">
@@ -982,10 +1034,10 @@ export default function AdminPage() {
                         type="button"
                         disabled={cornIntervalSaving}
                         onClick={() => saveCornInterval(preset.value)}
-                        className={`min-h-[44px] px-3.5 rounded-xl text-sm font-medium border transition-all cursor-pointer active:scale-[0.98] disabled:opacity-50 ${
+                        className={`min-h-[44px] px-3.5 rounded-xl text-sm font-medium border transition-all cursor-pointer active:scale-[0.98] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30 ${
                           active
-                            ? "bg-amber-500/20 text-amber-200 border-amber-400/50 font-semibold"
-                            : "bg-white/[0.04] hover:bg-white/[0.08] text-white/60 border-white/[0.08]"
+                            ? "bg-white/[0.12] text-white border-white/[0.28] font-semibold"
+                            : "bg-white/[0.03] hover:bg-white/[0.07] text-white/60 border-white/[0.07]"
                         }`}
                       >
                         {preset.label}
@@ -1014,13 +1066,13 @@ export default function AdminPage() {
                     onChange={(e) => setCornIntervalInput(e.target.value)}
                     disabled={cornIntervalSaving}
                     aria-label="কর্ন স্পটলাইট ইন্টারভ্যাল (সেকেন্ড)"
-                    className="min-h-[44px] w-20 bg-white/[0.05] border border-white/[0.1] rounded-xl px-2.5 text-sm font-semibold text-white text-center focus:outline-none focus:border-white/30 tabular-nums disabled:opacity-50"
+                    className="no-spinner min-h-[44px] w-16 bg-white/[0.04] border border-white/[0.1] rounded-xl px-2 text-sm font-semibold text-white text-center focus:outline-none focus:border-white/35 tabular-nums disabled:opacity-50"
                   />
                   <span className="text-xs text-white/45">সেকেন্ড</span>
                   <button
                     type="submit"
                     disabled={cornIntervalSaving}
-                    className="min-h-[44px] bg-white/[0.05] hover:bg-white/[0.1] text-white/85 border border-white/[0.08] active:scale-[0.98] disabled:opacity-50 font-medium px-3.5 rounded-xl transition-all text-sm shrink-0 cursor-pointer flex items-center gap-1.5"
+                    className="min-h-[44px] bg-white/[0.04] hover:bg-white/[0.08] text-white/80 border border-white/[0.08] active:scale-[0.98] disabled:opacity-50 font-medium px-3.5 rounded-xl transition-all text-sm shrink-0 cursor-pointer flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30"
                   >
                     {cornIntervalSaving && (
                       <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
@@ -1030,8 +1082,8 @@ export default function AdminPage() {
                 </form>
               </div>
 
-              <div className="pt-3 border-t border-white/[0.06] flex flex-col gap-2.5">
-                <span className="text-xs font-medium text-white/55">
+              <div className="pt-4 border-t border-white/[0.06] flex flex-col gap-2.5">
+                <span className="text-xs font-medium text-white/50">
                   ডিসপ্লে পজিশন
                 </span>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -1045,16 +1097,17 @@ export default function AdminPage() {
                         type="button"
                         disabled={cornPositionSaving}
                         onClick={() => saveCornPosition(option.value)}
-                        className={`text-left px-3.5 py-2.5 rounded-xl border transition-all cursor-pointer active:scale-[0.98] disabled:opacity-50 ${
+                        aria-pressed={active}
+                        className={`min-h-[44px] text-left px-3.5 py-3 rounded-xl border transition-all cursor-pointer active:scale-[0.98] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30 ${
                           active
-                            ? "bg-amber-500/20 text-amber-200 border-amber-400/50"
-                            : "bg-white/[0.04] hover:bg-white/[0.08] text-white/75 border-white/[0.08]"
+                            ? "bg-white/[0.12] text-white border-white/[0.28]"
+                            : "bg-white/[0.025] hover:bg-white/[0.06] text-white/70 border-white/[0.07]"
                         }`}
                       >
                         <div className="text-sm font-semibold">{option.label}</div>
                         <div
                           className={`text-xs mt-0.5 ${
-                            active ? "text-amber-200/75" : "text-white/45"
+                            active ? "text-white/65" : "text-white/40"
                           }`}
                         >
                           {option.desc}
@@ -1065,8 +1118,6 @@ export default function AdminPage() {
                 </div>
               </div>
             </section>
-
-            <DayoffSchedule />
           </div>
         )}
       </div>

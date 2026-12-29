@@ -21,6 +21,7 @@ import {
   MenuItem,
 } from "@/components/menu-constants";
 import ConfirmResetModal from "@/components/admin/ConfirmResetModal";
+import DayoffSchedule from "@/components/admin/DayoffSchedule";
 import SwitchToggle from "@/components/admin/SwitchToggle";
 
 const getNowMs = () => Date.now();
@@ -1064,6 +1065,8 @@ export default function AdminPage() {
                 </div>
               </div>
             </section>
+
+            <DayoffSchedule />
           </div>
         )}
       </div>
